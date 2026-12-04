@@ -1,0 +1,18 @@
+{
+    "name": "ryr/ui",
+    "description": "Shared UI package (Blade components, CSS, JS) for Grupo RYR Laravel apps: Segurex and SDC brands.",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.3",
+        "illuminate/support": "^13.0",
+        "illuminate/view": "^13.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Ryr\Ui\\": "src/"
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
