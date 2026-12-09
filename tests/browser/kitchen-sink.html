@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+
+<html lang="es" data-brand="segurex" data-theme="light" data-ryr-ui="2.0.0-beta.1">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Error: ryr/ui · kitchen sink</title>
+<script>
+  const q = new URLSearchParams(location.search), h = document.documentElement;
+  if (q.get('brand')) h.dataset.brand = q.get('brand');
+  if (q.get('theme')) h.dataset.theme = q.get('theme');
+</script>
+<link rel="stylesheet" href="../../dist/ryr.css">
+</head>
+<body>
+<div class="ryr-canvas" aria-hidden="true">
+    <div class="ryr-canvas__photos">
+            </div>
+</div>
+<svg class="ryr-lens-svg" width="0" height="0" aria-hidden="true" focusable="false"><filter id="ryr-lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.011" numOctaves="2" seed="11" result="noise"/><feGaussianBlur in="noise" stdDeviation="2.4" result="soft"/><feDisplacementMap in="SourceGraphic" in2="soft" scale="42" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<a class="ryr-skip" href="#main">Saltar al contenido</a>
+<div class="ryr-shell">
+        <header class="ryr-topbar ryr-ctrl"><strong>Tesorería</strong>
+        <nav data-module="ryr-segmented" data-mode="nav" aria-label="Secciones" class="ryr-seg ryr-topbar__nav">
+    <span class="ryr-seg__ind" aria-hidden="true"></span>
+    <a href="#inicio" aria-current="page" class="ryr-seg__opt" data-value="inicio"><span>Inicio</span></a>
+            <a href="#solicitudes" class="ryr-seg__opt" data-value="solicitudes"><span>Solicitudes</span></a>
+            <a href="#nueva" class="ryr-seg__opt" data-value="nueva"><span>Nueva solicitud</span></a>
+</nav>
+        <span class="ryr-topbar__spacer"></span>
+        <button type="button" aria-label="Buscar" class="ryr-btn ryr-btn--ghost ryr-btn--icon">
+<svg class="ryr-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></g></svg>
+</button></header>
+        <main id="main" class="ryr-main" tabindex="-1"><header class="ryr-panel">
+<div class="ryr-backing ryr-page-header">
+    <div class="ryr-page-header__text">
+                <p class="ryr-page-header__context">Tesorería</p>
+                <h1>Solicitudes de pago</h1>
+                <p class="ryr-page-header__description">Semana del 1 al 5 de diciembre</p>
+            </div>
+        <div class="ryr-page-header__actions"><a href="#nueva" class="ryr-btn ryr-btn--primary">
+<svg class="ryr-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+Nueva solicitud
+</a></div>
+    </div>
+</header>
+
+    <section class="ryr-panel" aria-labelledby="h-botones">
+<div class="ryr-backing"><div class="ryr-stack">
+            <h2 id="h-botones">Botones</h2>
+            <div style="display:flex;flex-wrap:wrap;gap:10px">
+                <button type="button" class="ryr-btn ryr-btn--primary" id="btn-primary">
+Aprobar pago
+</button>
+                <button type="button" class="ryr-btn ryr-btn--secondary ryr-ctrl">
+Programar
+</button>
+                <button type="button" class="ryr-btn ryr-btn--ghost">
+Ver soporte
+</button>
+                <button type="button" class="ryr-btn ryr-btn--danger" data-ryr-open="anular" id="abrir-dialogo">
+Anular un pago
+</button>
+                <button type="button" disabled="disabled" class="ryr-btn ryr-btn--primary">
+Sin permiso
+</button>
+                <button type="button" aria-label="Más acciones" class="ryr-btn ryr-btn--secondary ryr-ctrl ryr-btn--icon">
+<svg class="ryr-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></g></svg>
+</button>
+                <button type="button" class="ryr-btn ryr-btn--secondary ryr-ctrl ryr-btn--s">
+Pequeño
+<svg class="ryr-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M9.5 6l6 6-6 6"/></svg>
+</button>
+                <button type="button" class="ryr-btn ryr-btn--secondary ryr-ctrl" id="lanzar-toast" onclick="Ryr.toast({ message: 'Pago aprobado', undo: () => Ryr.toast('Se deshizo la aprobación') })">
+Mostrar aviso
+</button>
+            </div>
+        </div></div>
+</section>
+
+    <section class="ryr-panel" aria-labelledby="h-estados">
+<div class="ryr-backing"><div class="ryr-stack">
+            <h2 id="h-estados">Estados y avisos</h2>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+                <span data-status="pending" class="ryr-status ryr-status--warn"><svg class="ryr-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></g></svg><span>Por aprobar</span></span>
+                <span data-status="scheduled" class="ryr-status ryr-status--info"><svg class="ryr-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></g></svg><span>Programada</span></span>
+                <span data-status="paid" class="ryr-status ryr-status--ok"><svg class="ryr-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Pagada</span></span>
+                <span data-status="returned" class="ryr-status ryr-status--crit"><svg class="ryr-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/></g></svg><span>Devuelta</span></span>
+                <span data-status="ok" class="ryr-status ryr-status--ok"><svg class="ryr-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Listo</span></span>
+                <span data-status="warn" class="ryr-status ryr-status--warn"><svg class="ryr-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5v.01"/></g></svg><span>Atención</span></span>
+                <span data-status="crit" class="ryr-status ryr-status--crit"><svg class="ryr-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/></g></svg><span>Error</span></span>
+            </div>
+            <div class="ryr-alert ryr-alert--ok">
+    <svg class="ryr-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+    <div class="ryr-alert__body">
+                <p class="ryr-alert__title">Pago aplicado en SAP.</p>
+                        <div>El comprobante ya está en el expediente del proveedor.</div>
+            </div>
+</div>
+            <div class="ryr-alert ryr-alert--warn">
+    <svg class="ryr-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5v.01"/></g></svg>
+    <div class="ryr-alert__body">
+                        <div>Los pagos que entren después de las 3:00 p. m. del jueves salen la semana siguiente.</div>
+            </div>
+</div>
+            <div class="ryr-alert ryr-alert--crit">
+    <svg class="ryr-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/></g></svg>
+    <div class="ryr-alert__body">
+                <p class="ryr-alert__title">El banco rechazó el archivo.</p>
+                        <div>La cuenta 4521 está inactiva. Pide al proveedor una certificación nueva.</div>
+            </div>
+</div>
+            <div class="ryr-alert ryr-alert--info">
+    <svg class="ryr-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></g></svg>
+    <div class="ryr-alert__body">
+                        <div>Contabilidad revisa el soporte y la causación.</div>
+            </div>
+</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+                <button type="button" aria-pressed="true" data-value="segurex" data-module="ryr-chip" class="ryr-chip">Segurex</button>
+                <button type="button" aria-pressed="false" data-value="soporte" data-module="ryr-chip" class="ryr-chip">Con soporte</button>
+                <a href="#solicitudes" class="ryr-chip">Más de $ 20 M</a>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:center">
+                <label class="ryr-switch"  for="teams" >
+    <input type="checkbox" role="switch" id="teams" name="teams" value="1" checked="checked" class="ryr-switch__input">
+    <span class="ryr-switch__track" aria-hidden="true"><span class="ryr-switch__knob"></span></span>
+    <span class="ryr-switch__label">Avisarme por Teams</span>
+</label>
+                <label class="ryr-switch"  for="ryr-transparencia" >
+    <input type="checkbox" role="switch" id="ryr-transparencia" checked="checked" class="ryr-switch__input" data-module="ryr-transparency">
+    <span class="ryr-switch__track" aria-hidden="true"><span class="ryr-switch__knob"></span></span>
+    <span class="ryr-switch__label">Transparencia</span>
+</label>
+                <div role="toolbar" class="ryr-seg ryr-ctrl" data-module="ryr-segmented" data-mode="toggle" aria-label="Periodo" id="seg-periodo">
+    <span class="ryr-seg__ind" aria-hidden="true"></span>
+        <input type="hidden" name="periodo" value="semana">
+        <button type="button" aria-pressed="false" class="ryr-seg__opt" data-value="dia"><span>Día</span></button>
+                    <button type="button" aria-pressed="true" class="ryr-seg__opt" data-value="semana"><span>Semana</span></button>
+                    <button type="button" aria-pressed="false" class="ryr-seg__opt" data-value="mes"><span>Mes</span></button>
+</div>
+            </div>
+        </div></div>
+</section>
+
+    <form class="ryr-panel" id="nueva" aria-labelledby="h-nueva" novalidate="novalidate">
+<div class="ryr-backing"><div class="ryr-stack">
+            <h2 id="h-nueva">Nueva solicitud de pago</h2>
+            <div id="ryr-error-summary" tabindex="-1" aria-labelledby="ryr-error-summary-title" data-module="ryr-error-summary" class="ryr-alert ryr-alert--crit ryr-error-summary">
+    <svg class="ryr-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5v.01"/></g></svg>
+    <div class="ryr-alert__body" role="alert">
+        <h2 class="ryr-alert__title" id="ryr-error-summary-title">Revisa 2 datos antes de enviar</h2>
+        <ul class="ryr-error-summary__list">
+                        <li><a href="#proveedor">Escribe el proveedor o su NIT.</a></li>
+                        <li><a href="#monto">El monto debe ser mayor que cero.</a></li>
+                    </ul>
+    </div>
+</div>
+            <div class="ryr-field"  data-error >
+    <label class="ryr-label" for="proveedor">Proveedor</label>
+    <input type="text" id="proveedor" name="proveedor" aria-invalid="true" aria-describedby="proveedor-error" class="ryr-input" placeholder="Nombre o NIT" autocomplete="organization" enterkeyhint="next">
+            <p class="ryr-error" id="proveedor-error"><svg class="ryr-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5v.01"/></g></svg><span><span class="ryr-sr-only">Error: </span>Escribe el proveedor o su NIT.</span></p>
+    </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px">
+                <div class="ryr-field"  data-error >
+    <label class="ryr-label" for="monto">Monto en pesos</label>
+    <input type="text" id="monto" name="monto" aria-invalid="true" aria-describedby="monto-hint monto-error" class="ryr-input" inputmode="numeric">
+        <p class="ryr-hint" id="monto-hint">Más de $ 20 M lo aprueba la gerente.</p>
+            <p class="ryr-error" id="monto-error"><svg class="ryr-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5v.01"/></g></svg><span><span class="ryr-sr-only">Error: </span>El monto debe ser mayor que cero.</span></p>
+    </div>
+                <div class="ryr-field" >
+    <label class="ryr-label" for="fecha">Fecha de pago</label>
+    <input type="date" id="fecha" name="fecha" value="2026-12-11" class="ryr-input">
+        </div>
+            </div>
+            <div class="ryr-field" >
+    <label class="ryr-label" for="correo">Correo de aviso</label>
+    <input type="email" id="correo" name="correo" value="tesoreria@segurex.com.co" class="ryr-input">
+        </div>
+            <div class="ryr-field" >
+    <label class="ryr-label" for="cc">Centro de costo</label>
+    <select id="cc" name="cc" class="ryr-input">
+                <option value="" selected>Elige uno</option>
+                        <option value="bog" >Operaciones Bogotá</option>
+                <option value="com" >Comercial</option>
+                <option value="fun" >Planta Funza</option>
+
+    </select>
+        </div>
+            <div class="ryr-field" >
+    <span class="ryr-label" id="soportes-label">Soporte</span>
+    <div id="soportes-upload" role="group" aria-labelledby="soportes-label" data-module="ryr-upload" data-mode="form" data-max-files="10" data-max-bytes="10485760" data-types="application/pdf,image/jpeg,image/png" class="ryr-upload">
+                <p class="ryr-hint" id="soportes-hint">PDF, JPG o PNG, hasta 10 MB cada uno y máximo 10 archivos. Las fotos se reducen antes de subir.</p>
+                        <label class="ryr-upload__zone" for="soportes">
+            <input class="ryr-upload__input ryr-sr-only" id="soportes" type="file" name="soportes[]" accept="application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png"  multiple   aria-describedby="soportes-hint"  >
+            <svg class="ryr-icon" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></g></svg>
+            <span class="ryr-upload__drag">Arrastra los archivos aquí, o</span>
+            <span class="ryr-btn ryr-btn--secondary ryr-ctrl ryr-upload__button">Elegir archivos</span>
+        </label>
+                <div class="ryr-upload__ways">
+            <label class="ryr-btn ryr-btn--secondary ryr-ctrl ryr-upload__camera-btn" for="soportes-camera">
+                <input class="ryr-upload__camera ryr-sr-only" id="soportes-camera" type="file" name="soportes[]" accept="image/*" capture="environment"  aria-describedby="soportes-hint" >
+                <svg class="ryr-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.5"/></g></svg>Tomar foto
+            </label>
+        </div>
+                <p class="ryr-upload__notice" hidden></p>
+        <ul class="ryr-upload__list" aria-label="Archivos de soporte"></ul>
+        <p class="ryr-sr-only ryr-upload__live" role="status" aria-live="polite"></p>
+    </div>
+</div>
+            <div class="ryr-field" >
+    <label class="ryr-label" for="obs">Observaciones</label>
+    <textarea id="obs" name="obs" aria-describedby="obs-hint" class="ryr-input"></textarea>
+        <p class="ryr-hint" id="obs-hint">Opcional</p>
+        </div>
+            <div class="ryr-check" >
+    <input type="checkbox" id="urgente" name="urgente" value="1" aria-describedby="urgente-hint" class="ryr-check__input">
+    <label class="ryr-check__label" for="urgente">Es urgente</label>
+        <p class="ryr-hint" id="urgente-hint">Tesorería lo programa el mismo día.</p>
+        </div>
+            <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px">
+                <a href="#solicitudes" class="ryr-btn ryr-btn--secondary ryr-ctrl">
+Cancelar
+</a>
+                <button type="submit" data-module="ryr-submit" class="ryr-btn ryr-btn--primary">
+Enviar solicitud
+</button>
+            </div>
+        </div></div>
+</form>
+
+    <section class="ryr-panel" aria-labelledby="h-solicitudes" id="solicitudes">
+<div class="ryr-backing"><h2 id="h-solicitudes">Solicitudes</h2></div>
+        <div role="region" aria-label="Solicitudes de pago" tabindex="0" data-density="normal" data-module="ryr-table" class="ryr-table-wrap ryr-backing ryr-backing--flush">
+    <table class="ryr-table" role="table">
+        <caption class="ryr-sr-only">Solicitudes de pago</caption>
+                <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Proveedor</th>
+                <th scope="col" role="columnheader">Concepto</th>
+                <th scope="col" role="columnheader" data-align="end">Monto</th>
+                <th scope="col" role="columnheader">Estado</th></tr></thead>
+                <tbody role="rowgroup"><tr role="row" aria-selected="true"><td role="cell"><strong>Transportes Sabana</strong></td>
+                <td role="cell">Fletes de noviembre</td>
+                <td role="cell" data-align="end">$ 8.450.000</td>
+                <td role="cell"><span data-status="pending" class="ryr-status ryr-status--warn"><svg class="ryr-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></g></svg><span>Por aprobar</span></span></td></tr>
+                        <tr role="row"><td role="cell"><strong>Papelería Andina</strong></td>
+                <td role="cell">Resmas y tóner</td>
+                <td role="cell" data-align="end">$ 1.230.500</td>
+                <td role="cell"><span data-status="scheduled" class="ryr-status ryr-status--info"><svg class="ryr-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></g></svg><span>Programada</span></span></td></tr>
+                        <tr role="row"><td role="cell"><strong>Energía del Norte</strong></td>
+                <td role="cell">Factura de octubre</td>
+                <td role="cell" data-align="end">$ 23.900.000</td>
+                <td role="cell"><span data-status="paid" class="ryr-status ryr-status--ok"><svg class="ryr-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Pagada</span></span></td></tr>
+                        <tr role="row"><td role="cell"><strong>Grúas Funza</strong></td>
+                <td role="cell">Alquiler de montacargas</td>
+                <td role="cell" data-align="end">$ 4.100.000</td>
+                <td role="cell"><span data-status="returned" class="ryr-status ryr-status--crit"><svg class="ryr-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/></g></svg><span>Devuelta</span></span></td></tr></tbody>
+    </table>
+    </div>
+        <div class="ryr-backing"><nav aria-label="Paginación" class="ryr-pagination">
+        <span class="ryr-btn ryr-btn--secondary ryr-ctrl" role="link" aria-disabled="true"><svg class="ryr-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M14.5 6l-6 6 6 6"/></svg>Anterior</span>
+
+        <p class="ryr-pagination__status">Página 1 de 9</p>
+
+        <a class="ryr-btn ryr-btn--secondary ryr-ctrl" href="#solicitudes?page=2" rel="next">Siguiente<svg class="ryr-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M9.5 6l6 6-6 6"/></svg></a>
+    </nav></div>
+</section>
+
+    <div class="ryr-panel">
+<div class="ryr-backing"><div class="ryr-empty">
+    <svg class="ryr-icon" width="48" height="48" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></g></svg>
+    <h2>Todavía no tienes solicitudes</h2>
+        <p class="ryr-empty__description">Cuando envíes una, verás aquí en qué paso va.</p>
+        <a href="#nueva" class="ryr-btn ryr-btn--secondary ryr-ctrl">
+Crear la primera
+</a>
+</div></div>
+</div>
+
+    <dialog id="anular" aria-labelledby="anular-title" aria-describedby="anular-description" data-module="ryr-dialog" class="ryr-dialog">
+    <div class="ryr-backing">
+        <header class="ryr-dialog__head">
+            <h2 id="anular-title">¿Anular el pago a Transportes Sabana?</h2>
+                        <button type="button" class="ryr-btn ryr-btn--ghost ryr-btn--icon" data-ryr-close aria-label="Cerrar"><svg class="ryr-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
+                    </header>
+        <div class="ryr-dialog__body">
+                        <p class="ryr-muted" id="anular-description">El banco cancela la transferencia de $ 8.450.000 y no se puede deshacer.</p>
+                        <p>Si solo quieres frenarlo, devuélvelo a Contabilidad.</p>
+        </div>
+                <div class="ryr-dialog__foot"><button type="button" class="ryr-btn ryr-btn--ghost" data-ryr-close="data-ryr-close" autofocus="autofocus">
+Cancelar
+</button>
+            <button type="button" class="ryr-btn ryr-btn--danger" data-ryr-close="anular">
+Anular pago
+</button></div>
+            </div>
+</dialog></main>
+        <div class="ryr-tabbar ryr-ctrl"><nav data-module="ryr-segmented" data-mode="nav" aria-label="Secciones en el celular" class="ryr-seg">
+    <span class="ryr-seg__ind" aria-hidden="true"></span>
+    <a href="#inicio" aria-current="page" class="ryr-seg__opt" data-value="inicio"><svg class="ryr-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 10.5L12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg><span>Inicio</span></a>
+            <a href="#solicitudes" class="ryr-seg__opt" data-value="solicitudes"><svg class="ryr-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M4.5 6.5v.01M4.5 12v.01M4.5 17.5v.01"/></g></svg><span>Solicitudes</span></a>
+            <a href="#nueva" class="ryr-seg__opt" data-value="nueva"><svg class="ryr-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 5v14M5 12h14"/></svg><span>Nueva</span></a>
+</nav></div>
+    </div>
+<div role="status" aria-live="polite" data-module="ryr-toasts" data-ryr-toasts="data-ryr-toasts" class="ryr-toasts">
+    </div>
+<script src="../../dist/ryr.js" defer></script>
+</body>
+</html>
