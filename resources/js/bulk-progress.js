@@ -4,6 +4,9 @@
 // is open, the page is visible and the view is on screen), from Ryr.instance(el, 'bulk-progress').update(run), or
 // from data-run again after a Livewire morph. A polite live region says milestones only (start, 25/50/75 %, first
 // failure, retry, end), never one per row, and a view that cannot be seen says nothing.
+// Unknown status: BulkRun::from throws on the server (a programmer error in the render), while a polled or pushed
+// state with an unknown status is ignored here: the last good view stays and polling stops, so a broken endpoint
+// never loops. A missing status reads as «scheduled» on both sides.
 import { $, $$, emit } from './core.js';
 
 const KEYS = ['pending', 'sending', 'sent', 'bounced', 'failed', 'no_email', 'excluded'];
@@ -28,6 +31,9 @@ export function formatTime(iso, timeZone) {
   }
   return clocks.get(timeZone).format(date).replace(/\s/g, ' '); // ICU puts U+00A0 or U+202F between the parts
 }
+
+/** False only for a status that is present and not one of scheduled, sending or finished. */
+export const knownStatus = run => run?.status == null || STATUSES.includes(run.status);
 
 export function normalize(run) {
   const r = run && typeof run === 'object' ? run : {};
@@ -124,10 +130,13 @@ export function bulkProgress(el) {
   let run = read(), prev = snapshot(run), listKey = '';
 
   const visible = () => (el.checkVisibility ? el.checkVisibility({ visibilityProperty: true }) : el.getClientRects().length > 0);
+  // Cleared first so the same sentence is said again; a second call within the 50 ms replaces the first.
+  let sayTimer = 0;
   function say(text) {
     if (!text || !visible()) return;
+    clearTimeout(sayTimer);
     live.textContent = '';
-    setTimeout(() => { live.textContent = text; }, 50);
+    sayTimer = setTimeout(() => { live.textContent = text; }, 50);
   }
 
   function row(failure) {
@@ -147,7 +156,7 @@ export function bulkProgress(el) {
     q('.ryr-bulk__done').textContent = formatNumber(t.done);
     q('.ryr-bulk__to-send').textContent = formatNumber(t.toSend);
     q('.ryr-bulk__left').textContent = x.left;
-    bar.setAttribute('aria-valuemax', String(t.toSend));
+    bar.setAttribute('aria-valuemax', String(t.toSend || 1)); // never 0: nothing to send reads as 0 of 1
     bar.setAttribute('aria-valuenow', String(t.done));
     bar.setAttribute('aria-valuetext', x.value);
     $('span', bar).style.transform = `scaleX(${t.ratio})`; // CSSOM: allowed under a CSP without style-src-attr
@@ -178,18 +187,34 @@ export function bulkProgress(el) {
     ? new IntersectionObserver(entries => { inView = entries[entries.length - 1].isIntersecting; if (inView && waiting) tick(); })
     : null;
   const onVisibility = () => { if (document.visibilityState === 'visible' && waiting) tick(); };
+  // The observer and the listener live only while there is something to poll: a finished run releases them and a
+  // later update() with an open run attaches them again. stop() (or a run that left the page) ends polling for good.
+  let listening = false;
+  function listen() {
+    if (listening || stopped) return;
+    listening = true;
+    observer?.observe(el);
+    document.addEventListener('visibilitychange', onVisibility);
+  }
+  function unlisten() {
+    if (!listening) return;
+    listening = false;
+    waiting = false;
+    observer?.disconnect();
+    document.removeEventListener('visibilitychange', onVisibility);
+  }
 
   function schedule() {
     clearTimeout(timer);
     timer = 0;
-    if (stopped || run.status === 'finished') return;
+    if (stopped || run.status === 'finished') { unlisten(); return; }
+    listen();
     timer = setTimeout(tick, every * 2 ** Math.min(errors, 4));
   }
   function stop() {
     stopped = true;
     clearTimeout(timer);
-    observer?.disconnect();
-    document.removeEventListener('visibilitychange', onVisibility);
+    unlisten();
   }
   async function tick() {
     timer = 0;
@@ -204,6 +229,7 @@ export function bulkProgress(el) {
       const data = await response.json();
       errors = 0;
       busy = false;
+      if (!knownStatus(data)) { stop(); return; } // a broken endpoint: keep the last good view, never loop
       update(data);
     } catch {
       errors++;
@@ -215,6 +241,7 @@ export function bulkProgress(el) {
   // update(run) takes a state pushed by the app; update() with no argument re-reads data-run (Livewire morph).
   // The same state twice says nothing and emits nothing.
   function update(next) {
+    if (next !== undefined && !knownStatus(next)) { stop(); return; }
     const before = JSON.stringify(run);
     run = next === undefined ? read() : normalize(next);
     const after = JSON.stringify(run);
@@ -228,11 +255,7 @@ export function bulkProgress(el) {
   }
 
   paint();
-  if (url) {
-    observer?.observe(el);
-    document.addEventListener('visibilitychange', onVisibility);
-    schedule();
-  }
+  schedule();
 
-  return { update, stop, get run() { return run; } };
+  return { update, stop, get run() { return run; }, get polling() { return listening; } };
 }

@@ -2,11 +2,14 @@
     <x-ryr::money-input name="valor" label="Valor prometido" hint="Saldo abierto: $ 7.599.750." :max="$saldo" />
     <x-ryr::money-input name="abono" label="Abono" :decimals="2" :value="1215500.5" />
     Colombian pesos: thousands «.» while typing, decimal «,», 0 to 2 decimals (default 0, a typed comma is then
-    ignored). value is the clean number (1215500.5). The «$» prefix sits outside the editable text.
+    ignored wherever it is typed). value is the clean number (1215500.5); a fraction longer than the field's
+    decimals is rounded half up when shown (1215500.5 with 0 decimals shows «1.215.501» and sends 1215501), and
+    the max warning compares that rounded value. The «$» prefix sits outside the editable text.
     Without JS the visible input carries the name and the typed digits reach the server as typed; with JS the
     plain number travels in a hidden input with the name. Validate on the server either way.
-    :max only warns next to the field («Supera el saldo abierto ($ 7.599.750).», or max-message); it never
-    blocks the submit. A minus sign is refused with a message. Errors follow <x-ryr::input>.
+    :max is the clean number; a formatted string («7.599.750» or «7.599.750,5») is read in that notation and
+    anything still not numeric is ignored. It only warns next to the field («Supera el saldo abierto
+    ($ 7.599.750).», or max-message); it never blocks the submit. A minus sign is refused with a message. Errors follow <x-ryr::input>.
 --}}
 @props([
     'name',
@@ -30,16 +33,31 @@
     $id ??= Field::id($name);
     $message = $error === false ? null : (is_string($error) ? $error : Field::error($errors ?? null, $key));
     $value = $plain(Field::old($key, $value));
+    // A formatted max («7.599.750», dots as thousands, comma decimal) would reach the script as 7.599.
     $max = $plain($max);
+    if ($max !== null && ! is_numeric($max)) {
+        $max = str_replace(['.', ','], ['', '.'], str_replace(' ', '', $max));
+        $max = is_numeric($max) ? $max : null;
+    }
+    // Half up to the field's decimals on the digit string, like money.js (no float on the way).
+    $round = function (string $n) use ($decimals): string {
+        if (! preg_match('/^(\d*)\.(\d+)$/', $n, $m) || strlen($m[2]) <= $decimals) return $n;
+        $digits = $m[1].substr($m[2], 0, $decimals);
+        if ($m[2][$decimals] >= '5') {
+            for ($i = strlen($digits) - 1; $i >= 0 && $digits[$i] === '9'; $i--) $digits[$i] = '0';
+            $digits = $i < 0 ? '1'.$digits : substr_replace($digits, (string) ((int) $digits[$i] + 1), $i, 1);
+        }
+        $cut = strlen($digits) - $decimals;
+        return ($cut > 0 ? substr($digits, 0, $cut) : '0').($decimals > 0 ? '.'.substr($digits, $cut) : '');
+    };
     $hintId = filled($hint) ? "{$id}-hint" : null;
     $warnId = "{$id}-warn";
     $errorId = filled($message) ? "{$id}-error" : null;
 
     // The warning also shows without JS when the printed value is over the max (same text the script writes).
     $warning = null;
-    if (is_numeric($max) && (float) $max > 0 && is_numeric($value) && (float) $value > (float) $max) {
-        [$integer, $fraction] = array_pad(explode('.', $max, 2), 2, '');
-        $fraction = substr($fraction, 0, $decimals);
+    if (is_numeric($max) && (float) $max > 0 && is_numeric($value) && (float) $round($value) > (float) $max) {
+        [$integer, $fraction] = array_pad(explode('.', $round($max), 2), 2, '');
         $shown = number_format((float) $integer, 0, ',', '.').($fraction !== '' ? ",{$fraction}" : '');
         $warning = $maxMessage ?: 'Supera el saldo abierto ('.(filled($prefix) ? "{$prefix} " : '').$shown.').';
     }

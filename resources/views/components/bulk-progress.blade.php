@@ -10,6 +10,8 @@
     the form shows only with failed > 0 and works without JS. Livewire apps leave poll out and put
     wire:poll.5s.visible on their own wrapper. JS: Ryr.instance(el, 'bulk-progress').update(run), event
     ryr-bulk-progress-change. Times print in the app timezone. level is the title heading (default 3).
+    An unknown status throws here (a programmer error); a polled or pushed one is ignored by the script, which keeps
+    the last good view and stops polling. id defaults to a hash of title and started_at, stable across renders.
 --}}
 @props([
     'run',
@@ -29,7 +31,9 @@
     $perMinute = max(0, (int) $perMinute);
     $t = BulkRun::totals($run);
     $text = BulkRun::texts($run, $perMinute, $timezone);
-    $id ??= 'ryr-bulk-'.\Illuminate\Support\Str::lower(\Illuminate\Support\Str::random(8));
+    // Stable across renders (a random id would churn every Livewire morph): pass id when one page shows two runs
+    // with the same title and start.
+    $id ??= 'ryr-bulk-'.substr(hash('xxh128', $run['title'].'|'.$run['started_at']), 0, 8);
     $level = max(2, min(5, (int) $level));
     $states = [
         'scheduled' => ['scheduled', 'clock', 'Programado'],
@@ -68,7 +72,7 @@
     <x-ryr::alert variant="info" icon="user" class="ryr-bulk__notice" :hidden="blank($text['notice'])"><p class="ryr-bulk__notice-text">{{ $text['notice'] }}</p></x-ryr::alert>
     <div class="ryr-bulk__progress">
         <p class="ryr-bulk__line"><span><strong class="ryr-bulk__done">{{ BulkRun::number($t['done']) }}</strong> de <span class="ryr-bulk__to-send">{{ BulkRun::number($t['to_send']) }}</span> correos procesados</span><span class="ryr-bulk__left">{{ $text['left'] }}</span></p>
-        <div class="ryr-progress ryr-bulk__bar" role="progressbar" aria-labelledby="{{ $id }}-title" aria-valuemin="0" aria-valuemax="{{ $t['to_send'] }}" aria-valuenow="{{ $t['done'] }}" aria-valuetext="{{ $text['value'] }}"><span style="transform: scaleX({{ round($t['ratio'], 4) }})"></span></div>
+        <div class="ryr-progress ryr-bulk__bar" role="progressbar" aria-labelledby="{{ $id }}-title" aria-valuemin="0" aria-valuemax="{{ max(1, $t['to_send']) }}" aria-valuenow="{{ $t['done'] }}" aria-valuetext="{{ $text['value'] }}"><span style="transform: scaleX({{ round($t['ratio'], 4) }})"></span></div>
         <p class="ryr-bulk__out">{{ $text['out'] }}</p>
     </div>
     <ul class="ryr-bulk__counts" aria-label="Clientes por estado">

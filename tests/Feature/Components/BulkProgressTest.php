@@ -141,6 +141,24 @@ class BulkProgressTest extends TestCase
         $this->assertMatchesRegularExpression('/^ryr-bulk-[a-z0-9]{8}$/', $x->query('//div[@data-module]')->item(0)->getAttribute('id'));
     }
 
+    public function test_the_default_id_is_stable_across_renders_and_follows_the_run(): void
+    {
+        $id = fn (array $run) => $this->first($this->render('<x-ryr::bulk-progress :run="$run" />', ['run' => $run]), '//div[@data-module]')->getAttribute('id');
+        $run = ['title' => 'Cobro semanal', 'status' => 'sending', 'started_at' => '2026-12-08T17:00:00-05:00', 'counts' => ['pending' => 2]];
+
+        $this->assertSame($id($run), $id(['counts' => ['pending' => 1, 'sent' => 1]] + $run), 'a poll or a morph keeps the id');
+        $this->assertNotSame($id($run), $id(['title' => 'Cobro mensual'] + $run));
+        $this->assertNotSame($id($run), $id(['started_at' => '2026-12-09T17:00:00-05:00'] + $run));
+        $this->assertSame('envio', $this->first($this->render(self::TAG, ['run' => $run]), '//div[@data-module]')->getAttribute('id'));
+    }
+
+    public function test_nothing_to_send_reads_as_0_of_1_never_a_maximum_of_0(): void
+    {
+        $bar = $this->first($this->render('<x-ryr::bulk-progress :run="$run" />', ['run' => ['status' => 'finished', 'counts' => ['excluded' => 3, 'no_email' => 1]]]), '//div[@role="progressbar"]');
+
+        $this->assertSame(['1', '0', '0 de 0 correos procesados'], [$bar->getAttribute('aria-valuemax'), $bar->getAttribute('aria-valuenow'), $bar->getAttribute('aria-valuetext')]);
+    }
+
     public function test_without_started_by_there_is_no_notice_and_objects_work_as_runs(): void
     {
         $run = new Fluent(['title' => 'Cobro', 'status' => 'sending', 'counts' => new Fluent(['sent' => 1, 'pending' => 1])]);

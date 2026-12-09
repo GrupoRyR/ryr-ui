@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { formatNumber, formatTime, milestone, normalize, snapshot, texts, totals } from '../resources/js/bulk-progress.js';
+import { formatNumber, formatTime, knownStatus, milestone, normalize, snapshot, texts, totals } from '../resources/js/bulk-progress.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const fixture = name => join(ROOT, 'tests', 'browser', 'fixtures', `bulk-run-${name}.json`);
@@ -97,4 +97,14 @@ test('the script writes the same sentences as the server', { skip: !php && 'php 
     const server = JSON.parse(execFileSync('php', ['-r', code, join(ROOT, 'vendor', 'autoload.php'), fixture(name)], { encoding: 'utf8' }));
     assert.deepEqual(texts(load(name), BOGOTA), server, name);
   }
+});
+
+test('an unknown status is told apart from a missing one, which reads as scheduled', () => {
+  assert.ok(knownStatus({ status: 'sending' }));
+  assert.ok(knownStatus({ status: 'finished' }));
+  assert.ok(knownStatus({}), 'missing: scheduled, like BulkRun::from');
+  assert.ok(knownStatus(null));
+  assert.ok(!knownStatus({ status: 'paused' }));
+  assert.ok(!knownStatus({ status: 3 }));
+  assert.equal(normalize({}).status, 'scheduled');
 });

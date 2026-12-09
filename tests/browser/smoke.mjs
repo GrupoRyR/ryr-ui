@@ -123,6 +123,50 @@ for (const brand of BRANDS) {
         wrap.dataset.max = '5000000';
         return new Promise(r => setTimeout(() => r(document.getElementById('abono-warn').textContent === ''), 50));
       });
+      // With 0 decimals a comma typed mid-figure or at the start is dropped instead of cutting the amount.
+      await page.evaluate(() => { const m = document.getElementById('monto'); m.focus(); m.setSelectionRange(4, 4); });
+      await page.keyboard.type(',');
+      await page.evaluate(() => document.getElementById('monto').setSelectionRange(0, 0));
+      await page.keyboard.type(',');
+      checks.moneyCommaMiddle = await page.evaluate(() =>
+        document.getElementById('monto').value === '12.155.900' &&
+        document.querySelector('#nueva input[type="hidden"][name="monto"]').value === '12155900');
+      // With decimals a second separator before the existing comma is dropped (never moves digits to the cents).
+      await page.evaluate(() => { const c = document.getElementById('centavos'); c.focus(); c.setSelectionRange(1, 1); });
+      await page.keyboard.type(',');
+      await page.keyboard.type('.');
+      checks.moneySecondComma = await page.evaluate(() => document.getElementById('centavos').value === '1.234.567,50');
+      // A dropped text with a minus is refused like a typed one.
+      checks.moneyDropMinus = await page.evaluate(() => {
+        const monto = document.getElementById('monto');
+        const data = new DataTransfer();
+        data.setData('text', '-5');
+        const ev = new InputEvent('beforeinput', { inputType: 'insertFromDrop', dataTransfer: data, bubbles: true, cancelable: true });
+        monto.dispatchEvent(ev);
+        return ev.defaultPrevented && document.getElementById('monto-warn').textContent.includes('sin signo menos');
+      });
+      // Out of the page the data-max observer is released; update() from createAll attaches it again.
+      checks.moneyRelease = await page.evaluate(async () => {
+        const tick = () => new Promise(r => setTimeout(r, 30));
+        const wrap = document.getElementById('abono').closest('.ryr-money');
+        const warn = () => document.getElementById('abono-warn').textContent;
+        const parent = wrap.parentElement;
+        const next = wrap.nextSibling;
+        wrap.remove();
+        wrap.dataset.max = '1';
+        await tick();
+        parent.insertBefore(wrap, next);
+        wrap.dataset.max = '100';
+        await tick();
+        const released = warn() === '';
+        window.Ryr.createAll(parent);
+        wrap.dataset.max = '5000000';
+        await tick();
+        const cleared = warn() === '';
+        wrap.dataset.max = '100';
+        await tick();
+        return released && cleared && warn().includes('Supera el saldo abierto ($ 100)');
+      });
 
       // Bulk progress. The server render (the raw HTML, before any script) already has the figures and the retry
       // form; the script writes the same text from data-run; hidden views stay silent; milestones only, once each.
@@ -189,6 +233,54 @@ for (const brand of BRANDS) {
       const pollsAtFinish = polls;
       await page.waitForTimeout(2500);
       checks.bulkPollStops = pollsAtFinish >= 1 && polls === pollsAtFinish;
+      // A finished run releases its observer and visibilitychange listener; an open state pushed later attaches them
+      // again and polling resumes until the run is finished once more.
+      const vivo = fn => page.evaluate(fn);
+      checks.bulkReleased = await vivo(() => window.Ryr.instance(document.getElementById('envio-vivo'), 'bulk-progress').polling === false);
+      // Two milestones within 50 ms: only the last one reaches the live region.
+      checks.bulkSayLastWins = await vivo(async () => {
+        const el = document.getElementById('envio-vivo');
+        const bp = window.Ryr.instance(el, 'bulk-progress');
+        const live = el.querySelector('.ryr-bulk__live');
+        const said = [];
+        const mo = new MutationObserver(() => { if (live.textContent) said.push(live.textContent); });
+        mo.observe(live, { childList: true, characterData: true, subtree: true });
+        const finished = bp.run;
+        bp.update({ ...finished, status: 'scheduled', finished_at: null });
+        bp.update({ ...finished, status: 'sending', finished_at: null });
+        bp.update(finished);
+        await new Promise(r => setTimeout(r, 150));
+        mo.disconnect();
+        return said.length === 1 && said[0].startsWith('Terminó el envío');
+      });
+      checks.bulkReattach = await vivo(() => {
+        const bp = window.Ryr.instance(document.getElementById('envio-vivo'), 'bulk-progress');
+        bp.update({ ...bp.run, status: 'sending', finished_at: null });
+        return bp.polling === true;
+      }) && await page.waitForFunction(() => window.Ryr.instance(document.getElementById('envio-vivo'), 'bulk-progress').polling === false, null, { timeout: 8000 })
+        .then(() => true, () => false);
+      // An unknown polled status keeps the last good view and stops polling instead of looping.
+      await page.route('**/bulk-run-finished.json', route => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ status: 'paused' }) }));
+      const pollsBeforeUnknown = polls;
+      checks.bulkUnknownStops = await vivo(() => {
+        const bp = window.Ryr.instance(document.getElementById('envio-vivo'), 'bulk-progress');
+        bp.update({ ...bp.run, status: 'sending', finished_at: null });
+        return bp.polling;
+      }) && await page.waitForFunction(() => window.Ryr.instance(document.getElementById('envio-vivo'), 'bulk-progress').polling === false, null, { timeout: 8000 })
+        .then(() => page.waitForTimeout(2500))
+        .then(() => vivo(() => {
+          const el = document.getElementById('envio-vivo');
+          return !el.querySelector('[data-state="sending"]').hidden && el.querySelector('.ryr-bulk__done').textContent === '104';
+        }))
+        .then(ok => ok && polls === pollsBeforeUnknown + 1, () => false);
+      await page.unroute('**/bulk-run-finished.json');
+      // Nothing to send: the bar reads 0 of 1, never a maximum of 0.
+      checks.bulkEmptyBar = await vivo(() => {
+        const el = document.getElementById('envio-vivo');
+        window.Ryr.instance(el, 'bulk-progress').update({ title: 'Sin correos', status: 'finished', counts: { excluded: 3 } });
+        const bar = el.querySelector('.ryr-bulk__bar');
+        return bar.getAttribute('aria-valuemax') === '1' && bar.getAttribute('aria-valuenow') === '0' && bar.getAttribute('aria-valuetext') === '0 de 0 correos procesados';
+      });
 
       // Viewer. The server render shows the first photo and a link to every file; the script adds the controls, loads
       // a file once the viewer is laid out, keeps zoom and rotation per file, and moves the same node into a modal
