@@ -36,7 +36,7 @@
 
 @media (max-width: 699px) {
   .ryr-topbar { gap: 8px; }
-  .ryr-topbar__nav { display: none; }
+  .ryr-topbar .ryr-topbar__nav { display: none; }
   .ryr-shell:has(.ryr-tabbar) { margin-bottom: 0; padding-bottom: calc(var(--ryr-tabbar-bottom) + var(--ryr-tabbar-height) + 20px); }
   .ryr-tabbar {
     display: block; position: fixed; z-index: 45; left: 50%; translate: -50% 0; bottom: var(--ryr-tabbar-bottom);

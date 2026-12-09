@@ -24,7 +24,9 @@ export function segmented(seg) {
     ind.style.transform = `translateX(${on.offsetLeft}px)`;
     if (animate && !reducedMotion()) { ind.classList.remove('is-moving'); void ind.offsetWidth; ind.classList.add('is-moving'); }
   }
+  // Toolbar of toggles: one Tab stop. Navigation links stay in the normal Tab order.
   function roving() {
+    if (nav) return;
     const os = options();
     const on = os.find(o => o.matches(SELECTED)) || os[0];
     os.forEach(o => { o.tabIndex = o === on ? 0 : -1; });
@@ -46,6 +48,7 @@ export function segmented(seg) {
     select(opt);
   });
   seg.addEventListener('keydown', e => {
+    if (nav) return;
     const os = options(), i = os.indexOf(document.activeElement);
     if (i < 0) return;
     const j = { ArrowRight: (i + 1) % os.length, ArrowLeft: (i - 1 + os.length) % os.length, Home: 0, End: os.length - 1 }[e.key];

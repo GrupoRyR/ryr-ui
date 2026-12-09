@@ -48,7 +48,7 @@
 @keyframes ryr-spin { to { rotate: 1turn; } }
 
 /* ---------- fields ---------- */
-.ryr-field { display: grid; gap: 6px; min-width: 0; }
+.ryr-field { display: grid; gap: 6px; min-width: 0; align-content: start; }
 .ryr-label { font-weight: 700; font-size: .88rem; }
 .ryr-hint { font-size: .82rem; color: var(--ryr-ink-2); }
 .ryr-error { display: flex; align-items: center; gap: 6px; color: var(--ryr-crit); font-size: .84rem; font-weight: 700; }
@@ -227,7 +227,6 @@ select.ryr-input {
 .ryr-table tbody tr[aria-selected='true'] { background: var(--ryr-accent-tint); }
 .ryr-table :is(th, td)[data-align='end'] { text-align: right; font-variant-numeric: tabular-nums; }
 .ryr-table :is(th, td)[data-align='center'] { text-align: center; }
-.ryr-table tbody tr { content-visibility: auto; contain-intrinsic-size: auto 56px; }
 @container ryr-table (width < 600px) {
   /* display: block drops the native table semantics: the markup carries explicit ARIA roles. */
   .ryr-table, .ryr-table tbody, .ryr-table tr, .ryr-table td { display: block; }

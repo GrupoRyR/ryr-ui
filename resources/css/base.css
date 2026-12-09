@@ -43,8 +43,7 @@ body { margin: 0; min-height: 100dvh; }
   position: fixed; left: 12px; top: 12px; z-index: 100;
   padding: 10px 16px; border-radius: var(--ryr-radius-pill);
   background: var(--ryr-surface-solid); color: var(--ryr-ink); font-weight: 700;
-  translate: 0 -200%;
 }
-.ryr-skip:focus-visible { translate: 0 0; }
+.ryr-skip:not(:focus) { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .ryr-icon { width: 20px; height: 20px; flex: none; display: inline-block; vertical-align: middle; }
