@@ -1,0 +1,46 @@
+{
+  "accent": {
+    "$type": "color",
+    "$value": "{color.derivados.9}"
+  },
+  "accent-ink": {
+    "$type": "color",
+    "$value": "{color.derivados.11}"
+  },
+  "accent-tint": {
+    "$type": "color",
+    "$value": "{color.derivados.3}"
+  },
+  "btn": {
+    "$type": "color",
+    "$value": "{color.derivados.9-solid}"
+  },
+  "btn-fg": {
+    "$type": "color",
+    "$value": "{color.white}"
+  },
+  "matte": {
+    "$value": "linear-gradient(rgb(150 148 144 / .16), rgb(150 148 144 / .16))",
+    "$extensions": {
+      "com.gruporyr.css": {
+        "raw": true
+      }
+    }
+  },
+  "grain": {
+    "$value": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .7 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.30'/%3E%3C/svg%3E\")",
+    "$extensions": {
+      "com.gruporyr.css": {
+        "raw": true
+      }
+    }
+  },
+  "photo-filter": {
+    "$value": "saturate(85%)",
+    "$extensions": {
+      "com.gruporyr.css": {
+        "raw": true
+      }
+    }
+  }
+}

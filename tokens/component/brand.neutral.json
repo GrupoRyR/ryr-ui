@@ -1,0 +1,9 @@
+{
+  "toast": {
+    "ok": {
+      "$type": "color",
+      "$value": "{color.green.800}",
+      "$description": "Neutral light: check icon over the darkest part of the photo (was 1.63:1)"
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "toast": {
+    "ok": {
+      "$type": "color",
+      "$value": "{ok}",
+      "$description": "Toast check icon"
+    }
+  },
+  "dialog": {
+    "backdrop": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0392,
+          0.0392,
+          0.0549
+        ],
+        "alpha": 0.35
+      }
+    },
+    "shadow": {
+      "$type": "shadow",
+      "$value": "{shadow.dialog}"
+    }
+  },
+  "tabbar": {
+    "height": {
+      "$type": "dimension",
+      "$value": {
+        "value": 64,
+        "unit": "px"
+      }
+    },
+    "bottom": {
+      "$value": "calc(env(safe-area-inset-bottom, 0px) + 12px)",
+      "$extensions": {
+        "com.gruporyr.css": {
+          "raw": true
+        }
+      }
+    }
+  }
+}

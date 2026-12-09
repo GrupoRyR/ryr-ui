@@ -1,0 +1,66 @@
+{
+  "$description": "Resolution order modelled on the DTCG resolver draft: base sets, then the theme modifier, then the brand modifier (its light file, then its dark file when the theme is dark). Read by build/tokens.mjs.",
+  "name": "ryr",
+  "version": "2025.10",
+  "sets": {
+    "base": [
+      "primitive/color.json",
+      "primitive/radius.json",
+      "primitive/font.json",
+      "primitive/motion.json",
+      "primitive/shadow.json",
+      "semantic/base.json",
+      "component/glass.json",
+      "component/button.json",
+      "component/field.json",
+      "component/layer.json"
+    ]
+  },
+  "modifiers": {
+    "theme": {
+      "default": "light",
+      "contexts": {
+        "light": [],
+        "dark": [
+          "semantic/theme.dark.json",
+          "component/theme.dark.json"
+        ]
+      }
+    },
+    "brand": {
+      "default": "neutral",
+      "contexts": {
+        "segurex": {
+          "light": [
+            "semantic/brand.segurex.json"
+          ],
+          "dark": [
+            "semantic/brand.segurex.json",
+            "semantic/brand.segurex.dark.json"
+          ]
+        },
+        "derivados": {
+          "light": [
+            "semantic/brand.derivados.json"
+          ],
+          "dark": [
+            "semantic/brand.derivados.json",
+            "semantic/brand.derivados.dark.json",
+            "component/brand.derivados.dark.json"
+          ]
+        },
+        "neutral": {
+          "light": [
+            "semantic/brand.neutral.json",
+            "component/brand.neutral.json"
+          ],
+          "dark": [
+            "semantic/brand.neutral.json",
+            "semantic/brand.neutral.dark.json",
+            "component/brand.neutral.dark.json"
+          ]
+        }
+      }
+    }
+  }
+}

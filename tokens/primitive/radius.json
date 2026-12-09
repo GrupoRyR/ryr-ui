@@ -1,0 +1,63 @@
+{
+  "radius": {
+    "$type": "dimension",
+    "xl": {
+      "$type": "dimension",
+      "$value": {
+        "value": 30,
+        "unit": "px"
+      },
+      "$description": "Floating bars, sheets, dialogs"
+    },
+    "l": {
+      "$type": "dimension",
+      "$value": {
+        "value": 22,
+        "unit": "px"
+      },
+      "$description": "Panel frame, toasts, popover menus"
+    },
+    "m": {
+      "$type": "dimension",
+      "$value": {
+        "value": 14,
+        "unit": "px"
+      },
+      "$description": "Backing inside the frame (22 - 8), fields, rows"
+    },
+    "s": {
+      "$type": "dimension",
+      "$value": {
+        "value": 10,
+        "unit": "px"
+      },
+      "$description": "Thumbnails, plates, small blocks"
+    },
+    "pill": {
+      "$type": "dimension",
+      "$value": {
+        "value": 999,
+        "unit": "px"
+      },
+      "$description": "Buttons, selected pill, chips, status"
+    }
+  },
+  "space": {
+    "frame-pad": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$description": "Gap between frame edge and backing"
+    },
+    "frame-pad-compact": {
+      "$type": "dimension",
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      },
+      "$description": "Frame pad at <= 600 px"
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "field": {
+    "focus-border": {
+      "$type": "color",
+      "$value": "{accent}"
+    },
+    "focus-ring": {
+      "$value": "0 0 0 3px color-mix(in oklab, {accent}, transparent 72%)",
+      "$extensions": {
+        "com.gruporyr.css": {
+          "raw": true
+        }
+      }
+    }
+  },
+  "switch": {
+    "on": {
+      "$type": "color",
+      "$value": "{btn}"
+    },
+    "knob": {
+      "$type": "color",
+      "$value": "{color.white}"
+    }
+  },
+  "row": {
+    "height": {
+      "$type": "dimension",
+      "compact": {
+        "$type": "dimension",
+        "$value": {
+          "value": 32,
+          "unit": "px"
+        }
+      },
+      "normal": {
+        "$type": "dimension",
+        "$value": {
+          "value": 40,
+          "unit": "px"
+        }
+      },
+      "comfortable": {
+        "$type": "dimension",
+        "$value": {
+          "value": 48,
+          "unit": "px"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,299 @@
+{
+  "$description": "Semantic roles, light theme. Brand roles default to neutral; brand files override them.",
+  "accent": {
+    "$type": "color",
+    "$value": "{color.neutral.9}",
+    "$description": "Identity: chart bars in light, chip edge mix"
+  },
+  "accent-ink": {
+    "$type": "color",
+    "$value": "{color.neutral.11}",
+    "$description": "Accent as text or line on the backing"
+  },
+  "accent-tint": {
+    "$type": "color",
+    "$value": "{color.neutral.3}",
+    "$description": "Selected row, active chip"
+  },
+  "btn": {
+    "$type": "color",
+    "$value": "{color.neutral.9-solid}",
+    "$description": "Company fill: primary buttons, selected pill, switch on"
+  },
+  "btn-fg": {
+    "$type": "color",
+    "$value": "{color.white}"
+  },
+  "ink": {
+    "$type": "color",
+    "$value": "{color.gray.1000}"
+  },
+  "ink-2": {
+    "$type": "color",
+    "$value": "{color.gray.700}",
+    "$description": "Secondary text on the backing"
+  },
+  "ink-3": {
+    "$type": "color",
+    "$value": "{color.gray.600}",
+    "$description": "Icons, 3:1 only"
+  },
+  "ink-inverse": {
+    "$type": "color",
+    "$value": "{color.white}"
+  },
+  "focus": {
+    "$type": "color",
+    "$value": "{color.gray.1000}"
+  },
+  "ok": {
+    "$type": "color",
+    "$value": "{color.green.700}"
+  },
+  "ok-bg": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1176,
+        0.4824,
+        0.2706
+      ],
+      "alpha": 0.12
+    }
+  },
+  "warn": {
+    "$type": "color",
+    "$value": "{color.amber.700}"
+  },
+  "warn-bg": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.7216,
+        0.4863,
+        0
+      ],
+      "alpha": 0.14
+    }
+  },
+  "crit": {
+    "$type": "color",
+    "$value": "{color.red.700}"
+  },
+  "crit-bg": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.702,
+        0.149,
+        0.1176
+      ],
+      "alpha": 0.11
+    }
+  },
+  "info": {
+    "$type": "color",
+    "$value": "{color.gray.700}"
+  },
+  "info-bg": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.2706,
+        0.2824,
+        0.3059
+      ],
+      "alpha": 0.1
+    }
+  },
+  "backing": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9804,
+        0.9804,
+        0.9725
+      ],
+      "alpha": 0.9
+    },
+    "$description": "Dense surface that carries all text (gallery --dense)"
+  },
+  "backing-edge": {
+    "$type": "shadow",
+    "$value": [
+      {
+        "color": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
+          ],
+          "alpha": 0.85
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 1,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        },
+        "inset": true
+      },
+      {
+        "color": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1176,
+            0.1255,
+            0.149
+          ],
+          "alpha": 0.08
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 1,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 2,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    ]
+  },
+  "surface": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9804,
+        0.9804,
+        0.9725
+      ],
+      "alpha": 0.8
+    },
+    "$description": "Solid panel: frame under reduced transparency"
+  },
+  "surface-solid": {
+    "$type": "color",
+    "$value": "{color.surface.light}"
+  },
+  "surface-fallback": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9647,
+        0.9647,
+        0.9569
+      ],
+      "alpha": 0.97
+    },
+    "$description": "No backdrop-filter support"
+  },
+  "border": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.0902,
+        0.098,
+        0.1098
+      ],
+      "alpha": 0.1
+    }
+  },
+  "field-bg": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        1,
+        1,
+        1
+      ],
+      "alpha": 0.86
+    }
+  },
+  "field-edge": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.0902,
+        0.098,
+        0.1098
+      ],
+      "alpha": 0.48
+    },
+    "$description": "3:1 border of fields and outline buttons. Was .42 in the gallery: 2.65:1 on the backing (build contrast test, 2026-12-09); .48 gives 3.14:1. Re-measure through the glass (verificacion.md §2)."
+  },
+  "elevation": {
+    "$type": "shadow",
+    "$value": "{shadow.float.light}",
+    "$description": "Floating elevation: frames, controls"
+  },
+  "canvas": {
+    "$type": "color",
+    "$value": "{color.canvas.light}",
+    "$description": "Solid colour under the photo"
+  },
+  "veil": {
+    "$value": "linear-gradient(180deg, rgb(120 120 118 / .30), rgb(110 110 108 / .42))",
+    "$description": "Wash over the photos",
+    "$extensions": {
+      "com.gruporyr.css": {
+        "raw": true
+      }
+    }
+  },
+  "matte": {
+    "$value": "none",
+    "$description": "Matte wash on the veil",
+    "$extensions": {
+      "com.gruporyr.css": {
+        "raw": true
+      }
+    }
+  },
+  "grain": {
+    "$value": "none",
+    "$description": "Inline SVG grain on the veil",
+    "$extensions": {
+      "com.gruporyr.css": {
+        "raw": true
+      }
+    }
+  },
+  "photo-filter": {
+    "$value": "none",
+    "$description": "Filter on the photo layer",
+    "$extensions": {
+      "com.gruporyr.css": {
+        "raw": true
+      }
+    }
+  }
+}
