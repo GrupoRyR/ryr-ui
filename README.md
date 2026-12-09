@@ -94,6 +94,7 @@ All are anonymous Blade components under `x-ryr::`. Props follow Flux: `variant`
 | `empty` | `<x-ryr::empty title="…" description="…"><x-ryr::button …/></x-ryr::empty>` |
 | `upload` | `<x-ryr::upload name="soportes[]" label="Soporte" />` (see below) |
 | `bulk-progress` | `<x-ryr::bulk-progress :run="$envio" :per-minute="25" poll="{{ route('cobro.envios.estado', $envio) }}" retry="{{ route('cobro.envios.reintentar', $envio) }}" />` (see below) |
+| `viewer` | `<x-ryr::viewer :files="$soporte->archivos" label="Archivos del soporte #1041" summary="Ferretería El Ejemplo S.A.S. · $ 7.599.750 · pagado el 4 dic 2026" />` (see below) |
 | `icon` | `<x-ryr::icon name="check" />`; names in `src/Support/Icons.php` |
 
 ### Forms and errors
@@ -118,6 +119,19 @@ Validate again on the server: `'soportes.*' => 'file|mimes:jpg,jpeg,png,pdf|max:
 - `retry` (optional): a POST route that queues the failed mails again (never the bounced ones). The form carries `@csrf`, shows only while there are failed mails and works without JS.
 - A polite live region says milestones only: start, 25, 50 and 75 %, first failure, retry and end. A hidden view says nothing.
 - JS: `Ryr.instance(el, 'bulk-progress').update(run)` pushes a state; every change fires `ryr-bulk-progress-change` (`event.detail = { run, milestone }`).
+
+### Viewer
+
+`<x-ryr::viewer>` shows the files of one payment support: photos and PDFs. It goes in the app's side panel or sheet; comparing two supports side by side is the panel's layout (two viewers), not a viewer feature.
+
+- `files`: a list (array, `Collection`, models or objects) of `url`, `name`, `type` (`image` or `pdf`; inferred from the extension when absent), `label` (the accessible name: the photo's `alt`, the PDF's `aria-label`) and `download` (the URL of «Descargar original»; defaults to `url`). Entries without an `http(s)` or relative `url` are left out. `label` names the viewer, `summary` is the subtitle in full screen, `:fullscreen="false"` removes «Pantalla completa», `id` is optional (unique by default).
+- Photos: zoom in and out, «Ver completo», fit to width and rotate 90°, with the buttons, Ctrl + wheel, a pinch or a drag; double click zooms in or back to the whole photo. Each file keeps its rotation and zoom. PDFs show inline with the browser's own viewer (`<object>`, with its pages and zoom); where the browser cannot (Chrome for Android), the fallback offers the download.
+- Keys act only with focus inside the viewer: ← → files, + − zoom, 0 whole file, W width, R rotate, Shift + arrows pan. A file change is announced politely.
+- Full screen is a native modal `<dialog>` (focus stays inside, Esc closes and focus returns to the button). The same viewer node moves into it and back, so zoom and rotation persist. On a phone it opens over the sheet. Closing the side panel stays the app's job.
+- Loading: a file loads only once the viewer is shown (a closed panel loads nothing), the neighbours preload when the browser is idle, photos decode asynchronously, and zoom, rotation and pan change only `transform`. Without JS the first file shows and every file has a link.
+- JS: `el.ryrViewer.go(i)` or `Ryr.instance(el, 'viewer').go(i)`; every file shown fires `ryr-viewer-change` (`event.detail = { index, name }`).
+- URLs: sign them when the panel opens, never in the list: `Storage::disk('r2')->temporaryUrl($path, now()->addMinutes(5), ['ResponseContentDisposition' => 'inline'])` for `url`, and `attachment` for `download`.
+- CSP: allow the storage host (the R2 bucket endpoint or its custom domain) in `img-src` for photos and in `object-src` for PDFs, plus `frame-src`, which Chromium's built-in PDF viewer needs. With `object-src 'none'` a PDF shows only its download link.
 
 ### JavaScript
 

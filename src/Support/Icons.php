@@ -8,6 +8,7 @@ use InvalidArgumentException;
  * The 24 x 24 stroke icons of the approved gallery, drawn inline with currentColor.
  * chevron-left and chevron-right are new in 2.0.0-beta.1 (pagination), in the same stroke style.
  * send, bounce, mail-off, minus-circle, rotate and user come from the gallery's bulk-send progress (2.1.0).
+ * zoom-in, zoom-out, fit, fit-width, expand, collapse and download come from the gallery's support viewer (2.1.0).
  */
 final class Icons
 {
@@ -42,6 +43,13 @@ final class Icons
         'minus-circle' => '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M8 12h8"/></g>',
         'rotate' => '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M19.5 4v4.5H15"/></g>',
         'user' => '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></g>',
+        'zoom-in' => '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4M8 11h6M11 8v6"/></g>',
+        'zoom-out' => '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4M8 11h6"/></g>',
+        'fit' => '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M7 15.5l3.5-3.5 2.5 2.5 2.5-2.5 2 2"/></g>',
+        'fit-width' => '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3.5 5v14M20.5 5v14M7 12h10M10 9l-3 3 3 3M14 9l3 3-3 3"/>',
+        'expand' => '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+        'collapse' => '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>',
+        'download' => '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/>',
     ];
 
     public static function has(string $name): bool

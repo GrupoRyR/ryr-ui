@@ -10,6 +10,7 @@ import { errorSummary, submitButton, table, transparency } from './forms.js';
 import { guardDrops, reducePhoto, upload } from './upload.js';
 import { moneyInput } from './money-input.js';
 import { bulkProgress } from './bulk-progress.js';
+import { viewer } from './viewer.js';
 
 const VERSION = '__RYR_VERSION__';
 
@@ -24,6 +25,7 @@ register('transparency', el => transparency(el, storage));
 register('upload', upload);
 register('money-input', moneyInput);
 register('bulk-progress', bulkProgress);
+register('viewer', viewer);
 
 const Ryr = {
   version: VERSION,

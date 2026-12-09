@@ -1,0 +1,49 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Length 275 >>
+stream
+BT /F1 18 Tf 56 760 Td (Extracto de ejemplo) Tj ET
+BT /F1 12 Tf 56 732 Td (Banco de prueba - cuenta 0000) Tj ET
+BT /F1 12 Tf 56 704 Td (Abono de Ferreteria El Ejemplo S.A.S.) Tj ET
+BT /F1 12 Tf 56 676 Td (Valor: $ 7.599.750) Tj ET
+BT /F1 12 Tf 56 648 Td (Pagina 1 de 2) Tj ET
+endstream
+endobj
+3 0 obj
+<< /Type /Page /Parent 6 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R >> >> /Contents 2 0 R >>
+endobj
+4 0 obj
+<< /Length 155 >>
+stream
+BT /F1 18 Tf 56 760 Td (Extracto de ejemplo) Tj ET
+BT /F1 12 Tf 56 732 Td (Movimientos sin datos reales) Tj ET
+BT /F1 12 Tf 56 704 Td (Pagina 2 de 2) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 6 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Type /Pages /Kids [3 0 R 5 0 R] /Count 2 >>
+endobj
+7 0 obj
+<< /Type /Catalog /Pages 6 0 R >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000079 00000 n 
+0000000405 00000 n 
+0000000531 00000 n 
+0000000737 00000 n 
+0000000863 00000 n 
+0000000926 00000 n 
+trailer
+<< /Size 8 /Root 7 0 R >>
+startxref
+975
+%%EOF

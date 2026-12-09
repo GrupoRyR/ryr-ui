@@ -14,7 +14,8 @@ const OUT = join(ROOT, 'tests', 'browser', 'output');
 const BRANDS = ['segurex', 'derivados', 'neutral'];
 const THEMES = ['light', 'dark'];
 const WIDTHS = [[375, 812], [1280, 800]];
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.pdf': 'application/pdf' };
+const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 // Static server over http (not file://), limited to the repository.
 const server = createServer((req, res) => {
@@ -45,7 +46,7 @@ for (const brand of BRANDS) {
       await page.waitForTimeout(400); // finite animations (dialog, indicator) settle
 
       const scroll = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-      const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+      const axe = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
       const serious = axe.violations.filter(v => ['serious', 'critical'].includes(v.impact));
       const checks = await page.evaluate(() => {
         const html = document.documentElement;
@@ -188,6 +189,119 @@ for (const brand of BRANDS) {
       const pollsAtFinish = polls;
       await page.waitForTimeout(2500);
       checks.bulkPollStops = pollsAtFinish >= 1 && polls === pollsAtFinish;
+
+      // Viewer. The server render shows the first photo and a link to every file; the script adds the controls, loads
+      // a file once the viewer is laid out, keeps zoom and rotation per file, and moves the same node into a modal
+      // <dialog> for full screen. Keys act only with focus inside the viewer; two viewers never share state.
+      Object.assign(checks, await page.evaluate(async () => {
+        const raw = new DOMParser().parseFromString(await (await fetch(location.href)).text(), 'text/html');
+        const sv = raw.getElementById('visor-a'), img = sv.querySelector('.ryr-viewer__stage > img');
+        const el = document.getElementById('visor-a');
+        window.__viewerEvents = [];
+        document.addEventListener('ryr-viewer-change', e => window.__viewerEvents.push([e.target.id, e.detail.index, e.detail.name]));
+        return {
+          viewerServer: img?.getAttribute('src') === 'fixtures/viewer/recibo-de-lado.png' && img.getAttribute('decoding') === 'async' &&
+            sv.querySelectorAll('.ryr-viewer__list a').length === 3 && sv.querySelector('[data-action="next"]').hidden &&
+            sv.querySelector('.ryr-viewer__count').textContent === '1 de 3' && !sv.querySelector('[style]'),
+          viewerScript: !el.querySelector('[data-action="next"]').hidden && el.querySelector('.ryr-viewer__list').hidden &&
+            typeof el.ryrViewer?.go === 'function' && window.Ryr.instance(el, 'viewer') === el.ryrViewer
+        };
+      }));
+      const viewer = id => page.evaluate(id => {
+        const el = document.getElementById(id), im = el.querySelector('.ryr-viewer__stage > img');
+        return {
+          count: el.querySelector('.ryr-viewer__count').textContent, transform: im?.style.transform ?? '', zoom: el.querySelector('.ryr-viewer__zoom').textContent,
+          live: el.querySelector('.ryr-viewer__live').textContent, type: el.querySelector('.ryr-viewer__stage').dataset.type
+        };
+      }, id);
+      const photo = (id, name) => page.waitForFunction(([id, name]) => {
+        const im = document.querySelector(`#${id} .ryr-viewer__stage.is-live > img`);
+        return im && im.getAttribute('src').endsWith(name) && /scale\((?!0\))/.test(im.style.transform);
+      }, [id, name], { timeout: 5000 }).then(() => page.waitForTimeout(120)).then(() => true).catch(() => false);
+      const key = async k => { await page.keyboard.press(k); await page.waitForTimeout(60); };
+      await page.locator('#visor-a').scrollIntoViewIfNeeded();
+      checks.viewerFirstPhoto = await photo('visor-a', 'recibo-de-lado.png');
+      await page.focus('#visor-a .ryr-viewer__stage');
+      await key('ArrowRight');
+      checks.viewerNext = await photo('visor-a', 'comprobante.png') && await page.evaluate(() =>
+        document.querySelector('#visor-a .ryr-viewer__count').textContent === '2 de 3' &&
+        document.querySelector('#visor-a .ryr-viewer__live').textContent === 'Archivo 2 de 3: comprobante.png' &&
+        document.querySelector('#visor-a [data-action="prev"]').getAttribute('aria-disabled') === 'false' &&
+        JSON.stringify(window.__viewerEvents.at(-1)) === JSON.stringify(['visor-a', 1, 'comprobante.png']));
+      const fitted = await viewer('visor-a');
+      await key('+');
+      const zoomed = await viewer('visor-a');
+      await key('r');
+      const rotated = await viewer('visor-a');
+      await key('w');
+      const fitWidth = await viewer('visor-a');
+      await key('0');
+      const whole = await viewer('visor-a');
+      // «Ver completo» after a quarter turn: the 180 x 320 photo shows as 320 x 180 inside the stage.
+      const expectedWhole = await page.evaluate(() => {
+        const s = document.querySelector('#visor-a .ryr-viewer__stage');
+        return `${Math.round(Math.min(s.clientWidth / 320, s.clientHeight / 180) * 100)} %`;
+      });
+      checks.viewerZoomRotateFit = zoomed.zoom !== fitted.zoom && zoomed.transform !== fitted.transform &&
+        rotated.transform.includes('rotate(90deg)') && !fitted.transform.includes('rotate(90deg)') &&
+        fitWidth.transform !== rotated.transform && whole.zoom === expectedWhole && whole.transform.includes('translate(0px, 0px)');
+      await page.click('#visor-a [data-action="in"]');
+      await page.waitForTimeout(80);
+      const clicked = await viewer('visor-a');
+      checks.viewerButtons = clicked.zoom !== whole.zoom && clicked.transform.includes('rotate(90deg)');
+      await page.focus('#btn-primary');
+      await key('ArrowRight');
+      await key('r');
+      checks.viewerKeysNeedFocus = JSON.stringify(await viewer('visor-a')) === JSON.stringify(clicked);
+      await page.locator('#visor-b').scrollIntoViewIfNeeded();
+      checks.viewerSecond = await photo('visor-b', 'comprobante.png');
+      await page.focus('#visor-b .ryr-viewer__stage');
+      await key('ArrowRight');
+      checks.viewerIndependent = await photo('visor-b', 'recibo-de-lado.png') && (await viewer('visor-b')).count === '2 de 2' &&
+        JSON.stringify(await viewer('visor-a')) === JSON.stringify(clicked);
+      await page.locator('#visor-a').scrollIntoViewIfNeeded();
+      await page.focus('#visor-a .ryr-viewer__stage');
+      await key('ArrowRight');
+      checks.viewerPdf = await page.evaluate(() => {
+        const el = document.getElementById('visor-a'), o = el.querySelector('.ryr-viewer__stage > object');
+        const a = o?.querySelector('.ryr-viewer__fallback a');
+        return el.querySelector('.ryr-viewer__count').textContent === '3 de 3' && o?.type === 'application/pdf' &&
+          o.getAttribute('data') === 'fixtures/viewer/extracto.pdf' && o.getAttribute('aria-label') === 'Extracto bancario de ejemplo, 2 páginas' &&
+          a?.getAttribute('href') === 'fixtures/viewer/extracto.pdf' && a.getAttribute('download') === 'extracto.pdf' &&
+          el.querySelector('.ryr-viewer__img-tools').hidden && !el.querySelector('.ryr-viewer__note').hidden &&
+          el.querySelector('[data-action="next"]').getAttribute('aria-disabled') === 'true' &&
+          el.querySelector('.ryr-viewer__download').getAttribute('href') === 'fixtures/viewer/extracto.pdf';
+      });
+      await page.focus('#visor-a .ryr-viewer__stage');
+      await key('ArrowLeft');
+      checks.viewerRemembers = await photo('visor-a', 'comprobante.png') && JSON.stringify({ ...(await viewer('visor-a')), live: '' }) === JSON.stringify({ ...clicked, live: '' });
+      await page.locator('#visor-a').screenshot({ path: join(OUT, `viewer-${brand}-${theme}-${width}.png`) });
+      // Full screen: a modal <dialog>; the same node moves in with its zoom and rotation, Esc brings it back.
+      await page.click('#visor-a [data-action="fullscreen"]');
+      await page.waitForTimeout(400);
+      checks.viewerFullscreen = await page.evaluate(([zoom]) => {
+        const d = document.getElementById('visor-a-full'), el = document.getElementById('visor-a');
+        const im = el.querySelector('.ryr-viewer__stage > img');
+        return !!d?.open && d.matches(':modal') && el.closest('dialog') === d && document.activeElement === el.querySelector('.ryr-viewer__stage') &&
+          el.querySelector('[data-action="fullscreen"]').getAttribute('aria-label') === 'Salir de pantalla completa' &&
+          im.style.transform.includes('rotate(90deg)') && el.querySelector('.ryr-viewer__zoom').textContent === zoom &&
+          document.getElementById(d.getAttribute('aria-labelledby')).textContent === 'Archivos del soporte #1041' &&
+          document.getElementById(d.getAttribute('aria-describedby')).textContent === 'Ferretería El Ejemplo S.A.S. · $ 7.599.750 · pagado el 4 dic 2026';
+      }, [clicked.zoom]);
+      const axeFull = await new AxeBuilder({ page }).include('#visor-a-full').withTags(AXE_TAGS).analyze();
+      serious.push(...axeFull.violations.filter(v => ['serious', 'critical'].includes(v.impact)));
+      const fullScroll = await page.evaluate(() => document.getElementById('visor-a-full').scrollWidth - document.getElementById('visor-a-full').clientWidth);
+      await page.screenshot({ path: join(OUT, `viewer-full-${brand}-${theme}-${width}.png`) });
+      await key('r');
+      const turnedInFull = (await viewer('visor-a')).transform.includes('rotate(180deg)');
+      await page.keyboard.press('Escape');
+      checks.viewerFullscreenClosed = turnedInFull && fullScroll <= 0 && await page.waitForFunction(() => {
+        const d = document.getElementById('visor-a-full'), el = document.getElementById('visor-a'), b = el.querySelector('[data-action="fullscreen"]');
+        return !d.open && !!el.closest('#soportes') && document.activeElement === b && b.getAttribute('aria-label') === 'Pantalla completa' &&
+          el.querySelector('.ryr-viewer__stage > img').style.transform.includes('rotate(180deg)');
+      }, null, { timeout: 1500 }).then(() => true).catch(() => false);
+      checks.viewerEvents = await page.evaluate(() => window.__viewerEvents.some(([id, i]) => id === 'visor-b' && i === 1) &&
+        window.__viewerEvents.filter(([id]) => id === 'visor-a').map(([, i]) => i).join().includes('1,2,1'));
 
       const failedChecks =Object.entries(checks).filter(([, v]) => !v).map(([k]) => k);
       const row = {

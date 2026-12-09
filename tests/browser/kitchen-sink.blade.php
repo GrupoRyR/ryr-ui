@@ -151,6 +151,15 @@
         </x-ryr::panel>
     </div>
 
+    <x-ryr::panel as="section" aria-labelledby="h-soporte" id="soportes">
+        <div class="ryr-stack">
+            <h2 id="h-soporte">Soporte de pago #1041</h2>
+            <x-ryr::viewer id="visor-a" :files="$soporte" label="Archivos del soporte #1041" summary="Ferretería El Ejemplo S.A.S. · $ 7.599.750 · pagado el 4 dic 2026" />
+            <h3>Soporte #1036</h3>
+            <x-ryr::viewer id="visor-b" :files="$otro" label="Archivos del soporte #1036" summary="Ferretería El Ejemplo S.A.S. · $ 7.599.750 · pagado el 2 dic 2026" />
+        </div>
+    </x-ryr::panel>
+
     <x-ryr::panel>
         <x-ryr::empty title="Todavía no tienes solicitudes" description="Cuando envíes una, verás aquí en qué paso va." :level="2">
             <x-ryr::button variant="secondary" href="#nueva">Crear la primera</x-ryr::button>
