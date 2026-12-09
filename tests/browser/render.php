@@ -38,7 +38,17 @@ $case = new class('kitchenSink') extends Ryr\Ui\Tests\TestCase
         $programado = ['status' => 'scheduled', 'finished_at' => null, 'retries' => 0, 'failures' => [],
             'counts' => ['pending' => 104, 'no_email' => 14, 'excluded' => 18]] + $envio;
 
-        $html = Blade::render((string) file_get_contents(__DIR__.'/kitchen-sink.blade.php'), compact('rows', 'paginator', 'envio', 'programado'), deleteCachedView: true);
+        // Viewer: the support with a photo stored sideways, a small photo and a 2-page PDF (fixtures/viewer, made by
+        // fixtures/make-viewer-fixtures.mjs), and a second support to check that two viewers stay independent.
+        $soporte = [
+            ['url' => 'fixtures/viewer/recibo-de-lado.png', 'name' => 'recibo-de-lado.png', 'label' => 'Foto del recibo de consignación, tomada de lado'],
+            ['url' => 'fixtures/viewer/comprobante.png', 'name' => 'comprobante.png', 'label' => 'Foto del comprobante de transferencia'],
+            ['url' => 'fixtures/viewer/extracto.pdf', 'name' => 'extracto.pdf', 'label' => 'Extracto bancario de ejemplo, 2 páginas'],
+            ['name' => 'sin-url.jpg'],
+        ];
+        $otro = [$soporte[1], $soporte[0]];
+
+        $html = Blade::render((string) file_get_contents(__DIR__.'/kitchen-sink.blade.php'), compact('rows', 'paginator', 'envio', 'programado', 'soporte', 'otro'), deleteCachedView: true);
 
         return preg_replace("/[ \t]+\n/", "\n", $html) ?? $html;
     }
