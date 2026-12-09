@@ -1,0 +1,55 @@
+{
+  "title": "Cobro semanal · martes 8 de diciembre",
+  "started_at": "2026-12-08T17:00:00-05:00",
+  "finished_at": null,
+  "started_by": "Laura Gómez",
+  "retries": 0,
+  "status": "sending",
+  "counts": {
+    "pending": 19,
+    "sending": 1,
+    "sent": 78,
+    "bounced": 3,
+    "failed": 3,
+    "no_email": 14,
+    "excluded": 18
+  },
+  "failures": [
+    {
+      "client": "Comercial de Prueba Ltda.",
+      "email": "cartera@comercial-de-prueba.example.com",
+      "reason": "El servidor de correo no respondió a tiempo.",
+      "kind": "failed"
+    },
+    {
+      "client": "Tornillería Imaginaria Ltda.",
+      "email": "cartera@tornilleria-imaginaria.example.com",
+      "reason": "Microsoft 365 rechazó el envío por el límite de la cuenta.",
+      "kind": "failed"
+    },
+    {
+      "client": "Cliente de prueba 059 S.A.S.",
+      "email": "cartera@cliente-de-prueba-059.example.com",
+      "reason": "El servidor de correo no respondió a tiempo.",
+      "kind": "failed"
+    },
+    {
+      "client": "Distribuidora Ficticia S.A.S.",
+      "email": "cartera@distribuidora-ficticia.example.com",
+      "reason": "El buzón no existe (550 5.1.1).",
+      "kind": "bounced"
+    },
+    {
+      "client": "Construcciones Demo S.A.S.",
+      "email": "cartera@construcciones-demo.example.com",
+      "reason": "El buzón está lleno (552 5.2.2).",
+      "kind": "bounced"
+    },
+    {
+      "client": "Cliente de prueba 078 S.A.S.",
+      "email": "cartera@cliente-de-prueba-078.example.com",
+      "reason": "El dominio no recibe correo (sin registro MX).",
+      "kind": "bounced"
+    }
+  ]
+}
