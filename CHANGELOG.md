@@ -5,8 +5,8 @@ All notable changes to this package are documented here. The format follows [Kee
 ## [Unreleased]
 
 ### Added
-- `<x-ryr::money-input>`: Colombian peso field for Gestor de Cartera (gallery «Campo de pesos», approved 2026-12-09). Thousands «.» while typing, decimal «,», `decimals` 0 to 2 (default 0, a typed comma is then ignored), pasted «1.215.500», «1215500» or Excel/SAP «1234567.50» read in their notation, caret kept after the same digit, «$» `prefix` outside the editable text. Without JS the visible input carries the `name`; with JS the plain number travels in a hidden input. A minus sign is refused with a message. `max` (and `max-message`) shows a `warn` notice with icon next to the field that never blocks the submit; `data-max` may change at runtime. Errors follow `<x-ryr::input>`.
-- `resources/js/money.js`: pure helpers `cleanMoney`, `formatTyped`, `formatClean`, `normalizePasted` (with node tests) behind the `ryr-money-input` module.
+- `<x-ryr::money-input>`: Colombian peso field for Gestor de Cartera (gallery «Campo de pesos», approved 2026-12-09). Thousands «.» while typing, decimal «,», `decimals` 0 to 2 (default 0, a typed comma is then ignored wherever it is typed; with decimals a second separator is refused), a server `value` with a longer fraction rounded half up to the field's decimals, pasted «1.215.500», «1215500» or Excel/SAP «1234567.50» read in their notation, caret kept after the same digit, «$» `prefix` outside the editable text. Without JS the visible input carries the `name`; with JS the plain number travels in a hidden input. A minus sign, typed, pasted or dropped, is refused with a message. `max` (and `max-message`, a formatted «7.599.750» read in its notation) shows a `warn` notice with icon next to the field that never blocks the submit; `data-max` may change at runtime; the observer and the `pageshow` listener are released once the field leaves the page. Errors follow `<x-ryr::input>`.
+- `resources/js/money.js`: pure helpers `cleanMoney`, `formatTyped`, `formatClean`, `normalizePasted`, `pasteText` (with node tests) behind the `ryr-money-input` module.
 
 ## [2.0.0-beta.1]
 

@@ -102,6 +102,31 @@ class MoneyInputTest extends TestCase
         $this->assertSame('valor-usd-warn', $x->query('//p[@class="ryr-money__warn"]')->item(0)->getAttribute('id'));
     }
 
+    public function test_a_formatted_max_string_is_read_in_its_notation_and_junk_is_ignored(): void
+    {
+        $wrap = fn (string $max) => $this->first($this->render('<x-ryr::money-input name="a" label="A" :max="$max" :value="8000000" />', ['max' => $max]), '//div[@data-module]');
+
+        $this->assertSame('7599750', $wrap('7.599.750')->getAttribute('data-max'), 'not 7.599');
+        $this->assertSame('7599750.5', $wrap('7.599.750,5')->getAttribute('data-max'));
+        $this->assertSame('7599750', $wrap('7599750')->getAttribute('data-max'));
+        $this->assertFalse($wrap('saldo')->hasAttribute('data-max'));
+
+        $html = $this->render('<x-ryr::money-input name="a" label="A" :max="$max" :value="8000000" />', ['max' => '7.599.750']);
+        $this->assertSame('Supera el saldo abierto ($ 7.599.750).', trim($this->first($html, '//p[@class="ryr-money__warn"]')->textContent));
+    }
+
+    public function test_a_server_fraction_beyond_the_decimals_is_rounded_half_up_for_the_warning(): void
+    {
+        // 100.5 with 0 decimals is shown and sent as 101 by the script: over a max of 100.
+        $warn = fn (string $tag, array $data = []) => trim($this->first($this->render($tag, $data), '//p[@class="ryr-money__warn"]')->textContent);
+
+        $this->assertSame('Supera el saldo abierto ($ 100).', $warn('<x-ryr::money-input name="a" label="A" :max="100" :value="100.5" />'));
+        $this->assertSame('', $warn('<x-ryr::money-input name="a" label="A" :max="100" :value="100.4" />'));
+        $this->assertSame('', $warn('<x-ryr::money-input name="a" label="A" :decimals="2" max="100.01" :value="$v" />', ['v' => '100.005']), '100.005 -> 100.01, not over');
+        $this->assertSame('Supera el saldo abierto ($ 100,01).', $warn('<x-ryr::money-input name="a" label="A" :decimals="2" :max="$m" value="100.02" />', ['m' => '100.005']), 'max shown rounded like the script');
+        $this->assertSame('Supera el saldo abierto ($ 1.000).', $warn('<x-ryr::money-input name="a" label="A" :max="999.5" :value="1000" />'), 'carry over the nines');
+    }
+
     public function test_label_and_hint_are_escaped(): void
     {
         $html = $this->render('<x-ryr::money-input name="a" label="<b>x</b>" hint="<i>y</i>" />');
