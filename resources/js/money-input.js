@@ -3,7 +3,7 @@
 // the hidden input takes the name. A minus sign is refused with a message, and an optional data-max warns
 // next to the field without blocking the submit. The app may change data-max (Alpine :data-max="saldo").
 import { $, icon } from './core.js';
-import { caretAfter, cleanMoney, formatClean, formatTyped, hasMinus, normalizePasted, significantBefore } from './money.js';
+import { caretAfter, cleanMoney, formatClean, formatTyped, hasMinus, pasteText, significantBefore } from './money.js';
 
 export const NEGATIVE = 'Escribe el valor sin signo menos: no se aceptan valores negativos.';
 
@@ -60,14 +60,28 @@ export function moneyInput(el) {
   const replaceSelection = text =>
     input.setRangeText(text, input.selectionStart ?? input.value.length, input.selectionEnd ?? input.value.length, 'end');
 
+  // A comma already in the value outside the text being replaced: a second separator would move digits into
+  // the fraction («1.215,50» + «,» after the 1 -> «1,21»), so it is refused.
+  function commaOutsideSelection() {
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? input.value.length;
+    return (input.value.slice(0, start) + input.value.slice(end)).includes(',');
+  }
+
   input.addEventListener('beforeinput', e => {
-    if (!e.inputType.startsWith('insert') || e.data == null) return;
-    if (hasMinus(e.data)) { e.preventDefault(); negative = true; check(); return; }
+    if (!e.inputType.startsWith('insert')) return;
+    // A drop (insertFromDrop) carries its text in dataTransfer, not in data.
+    const data = e.data ?? e.dataTransfer?.getData('text') ?? null;
+    if (data == null) return;
+    if (hasMinus(data)) { e.preventDefault(); negative = true; check(); return; }
     // A dot typed where a decimal fits is the decimal separator; otherwise the field adds the dots itself.
-    // With 0 decimals a comma or dot is dropped without a message (user decision, 2026-12-09).
-    if (e.data === '.') {
+    // With 0 decimals a comma or dot is dropped without a message (user decision, 2026-12-09), wherever the
+    // caret is; with decimals a second separator is dropped the same way.
+    if (data === '.' || data === ',') {
+      if (decimals > 0 && data === ',' && !commaOutsideSelection()) return;
       e.preventDefault();
-      if (decimals > 0 && !input.value.includes(',')) { replaceSelection(','); negative = false; reformat(); }
+      negative = false; // a new key clears the minus message, as a typed digit does
+      if (decimals > 0 && data === '.' && !commaOutsideSelection()) { replaceSelection(','); reformat(); } else check();
     }
   });
   input.addEventListener('paste', e => {
@@ -76,21 +90,38 @@ export function moneyInput(el) {
     e.preventDefault();
     if (hasMinus(text)) { negative = true; check(); return; }
     negative = false;
-    replaceSelection(normalizePasted(text));
+    replaceSelection(pasteText(text, decimals));
     reformat();
   });
   input.addEventListener('input', () => { negative = false; reformat(); });
 
   takeName();
-  // The server prints the clean value (1215500.5); old input typed without the script reads as typed text.
+  // The server prints the clean value (1215500.5), shown rounded half up to the field's decimals; old input typed
+  // without the script reads as typed text.
   input.value = input.value === input.defaultValue ? formatClean(input.value, decimals) : formatTyped(input.value, decimals);
   hidden.value = cleanMoney(input.value, decimals);
   check();
-  addEventListener('pageshow', e => { if (e.persisted) reformat(); });
-  new MutationObserver(check).observe(el, { attributes: true, attributeFilter: ['data-max', 'data-max-message'] });
+  // Back-forward cache restore and live data-max changes. Both are released once the field leaves the page
+  // (a Livewire morph or a removed row) and attached again if createAll calls update() on it later.
+  const observer = new MutationObserver(() => (el.isConnected ? check() : release()));
+  const onPageShow = e => { if (!el.isConnected) release(); else if (e.persisted) reformat(); };
+  let attached = false;
+  function attach() {
+    if (attached) return;
+    attached = true;
+    addEventListener('pageshow', onPageShow);
+    observer.observe(el, { attributes: true, attributeFilter: ['data-max', 'data-max-message'] });
+  }
+  function release() {
+    attached = false;
+    removeEventListener('pageshow', onPageShow);
+    observer.disconnect();
+  }
+  attach();
 
   return {
-    update() { takeName(); check(); },
+    update() { attach(); takeName(); check(); },
+    release,
     check,
     value: () => (hidden.value === '' ? null : parseFloat(hidden.value)),
     hidden

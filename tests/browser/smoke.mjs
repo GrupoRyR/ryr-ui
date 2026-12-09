@@ -122,6 +122,50 @@ for (const brand of BRANDS) {
         wrap.dataset.max = '5000000';
         return new Promise(r => setTimeout(() => r(document.getElementById('abono-warn').textContent === ''), 50));
       });
+      // With 0 decimals a comma typed mid-figure or at the start is dropped instead of cutting the amount.
+      await page.evaluate(() => { const m = document.getElementById('monto'); m.focus(); m.setSelectionRange(4, 4); });
+      await page.keyboard.type(',');
+      await page.evaluate(() => document.getElementById('monto').setSelectionRange(0, 0));
+      await page.keyboard.type(',');
+      checks.moneyCommaMiddle = await page.evaluate(() =>
+        document.getElementById('monto').value === '12.155.900' &&
+        document.querySelector('#nueva input[type="hidden"][name="monto"]').value === '12155900');
+      // With decimals a second separator before the existing comma is dropped (never moves digits to the cents).
+      await page.evaluate(() => { const c = document.getElementById('centavos'); c.focus(); c.setSelectionRange(1, 1); });
+      await page.keyboard.type(',');
+      await page.keyboard.type('.');
+      checks.moneySecondComma = await page.evaluate(() => document.getElementById('centavos').value === '1.234.567,50');
+      // A dropped text with a minus is refused like a typed one.
+      checks.moneyDropMinus = await page.evaluate(() => {
+        const monto = document.getElementById('monto');
+        const data = new DataTransfer();
+        data.setData('text', '-5');
+        const ev = new InputEvent('beforeinput', { inputType: 'insertFromDrop', dataTransfer: data, bubbles: true, cancelable: true });
+        monto.dispatchEvent(ev);
+        return ev.defaultPrevented && document.getElementById('monto-warn').textContent.includes('sin signo menos');
+      });
+      // Out of the page the data-max observer is released; update() from createAll attaches it again.
+      checks.moneyRelease = await page.evaluate(async () => {
+        const tick = () => new Promise(r => setTimeout(r, 30));
+        const wrap = document.getElementById('abono').closest('.ryr-money');
+        const warn = () => document.getElementById('abono-warn').textContent;
+        const parent = wrap.parentElement;
+        const next = wrap.nextSibling;
+        wrap.remove();
+        wrap.dataset.max = '1';
+        await tick();
+        parent.insertBefore(wrap, next);
+        wrap.dataset.max = '100';
+        await tick();
+        const released = warn() === '';
+        window.Ryr.createAll(parent);
+        wrap.dataset.max = '5000000';
+        await tick();
+        const cleared = warn() === '';
+        wrap.dataset.max = '100';
+        await tick();
+        return released && cleared && warn().includes('Supera el saldo abierto ($ 100)');
+      });
 
       // Bulk progress. The server render (the raw HTML, before any script) already has the figures and the retry
       // form; the script writes the same text from data-run; hidden views stay silent; milestones only, once each.

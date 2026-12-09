@@ -2,11 +2,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  caretAfter, cleanMoney, formatClean, formatTyped, hasMinus, normalizePasted, significantBefore
+  caretAfter, cleanMoney, formatClean, formatTyped, hasMinus, normalizePasted, pasteText, significantBefore
 } from '../resources/js/money.js';
 
 // What the field does with a paste: normalise, then read as typed text.
-const pasted = (text, decimals = 0) => cleanMoney(normalizePasted(text), decimals);
+const pasted = (text, decimals = 0) => cleanMoney(pasteText(text, decimals), decimals);
 
 test('typing 1215500 shows thousands dots and sends the plain number', () => {
   assert.equal(formatTyped('1215500', 0), '1.215.500');
@@ -32,11 +32,13 @@ test('an Excel or SAP figure with a dot decimal is read in its notation', () => 
   assert.equal(pasted('1.234.567,5', 2), '1234567.5');
 });
 
-test('with 0 decimals a comma is ignored and the fraction dropped', () => {
+test('with 0 decimals a typed comma is ignored and a pasted fraction dropped', () => {
   assert.equal(formatTyped('1215500,', 0), '1.215.500');
-  assert.equal(formatTyped('1.215.500,75', 0), '1.215.500');
-  assert.equal(cleanMoney('1.215.500,75', 0), '1215500');
+  assert.equal(formatTyped('1.215.500,75', 0), '121.550.075'); // the comma is not a separator here
+  assert.equal(cleanMoney('1.215.500,75', 0), '121550075');
+  assert.equal(pasteText('1234567.50', 0), '1234567');
   assert.equal(pasted('1234567.50', 0), '1234567');
+  assert.equal(pasted('1.215.500,75', 0), '1215500');
 });
 
 test('with 2 decimals the comma separates the cents and caps them at two', () => {
@@ -49,10 +51,21 @@ test('with 2 decimals the comma separates the cents and caps them at two', () =>
 
 test('a clean server value is formatted without reading its dot as thousands', () => {
   assert.equal(formatClean('1215500.5', 2), '1.215.500,5');
-  assert.equal(formatClean('1215500.5', 0), '1.215.500');
+  assert.equal(formatClean('1215500.50', 2), '1.215.500,50');
   assert.equal(formatClean('4000000', 0), '4.000.000');
   assert.equal(formatClean('1.215.500', 0), '1.215.500'); // old input typed without JS
   assert.equal(formatClean('', 0), '');
+});
+
+test('a server fraction longer than the field allows is rounded half up, never truncated', () => {
+  assert.equal(formatClean('1215500.5', 0), '1.215.501');
+  assert.equal(formatClean('1215500.49', 0), '1.215.500');
+  assert.equal(formatClean('1215500.555', 2), '1.215.500,56');
+  assert.equal(formatClean('999999.995', 2), '1.000.000,00');
+  assert.equal(formatClean('0.5', 0), '1');
+  assert.equal(formatClean('99999999999999999.5', 0), '100.000.000.000.000.000'); // no float on the way
+  assert.equal(formatClean('1.215.500,75', 0), '1.215.501'); // old input written with a comma decimal
+  assert.equal(cleanMoney(formatClean('1215500.5', 0), 0), '1215501');
 });
 
 test('the minus sign is detected so the field can refuse it', () => {
@@ -69,4 +82,13 @@ test('the caret stays after the same digit when the text is reformatted', () => 
   assert.equal(caretAfter(formatTyped('1215500', 0), before), 8);
   assert.equal(caretAfter('1.215.500', 0), 0);
   assert.equal(caretAfter('1.215.500', 99), 9);
+});
+
+test('with 0 decimals a comma typed in the middle or at the start never cuts the amount', () => {
+  // «1.2|15.500» + «,» (the beforeinput guard was skipped, e.g. a key the browser did not report).
+  assert.equal(formatTyped('1.2,15.500', 0), '1.215.500');
+  assert.equal(cleanMoney('1.2,15.500', 0), '1215500');
+  // «|1.215.500» + «,»: the field must not empty.
+  assert.equal(formatTyped(',1.215.500', 0), '1.215.500');
+  assert.equal(cleanMoney(',1.215.500', 0), '1215500');
 });
