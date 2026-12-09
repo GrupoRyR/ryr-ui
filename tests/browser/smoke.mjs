@@ -232,6 +232,54 @@ for (const brand of BRANDS) {
       const pollsAtFinish = polls;
       await page.waitForTimeout(2500);
       checks.bulkPollStops = pollsAtFinish >= 1 && polls === pollsAtFinish;
+      // A finished run releases its observer and visibilitychange listener; an open state pushed later attaches them
+      // again and polling resumes until the run is finished once more.
+      const vivo = fn => page.evaluate(fn);
+      checks.bulkReleased = await vivo(() => window.Ryr.instance(document.getElementById('envio-vivo'), 'bulk-progress').polling === false);
+      // Two milestones within 50 ms: only the last one reaches the live region.
+      checks.bulkSayLastWins = await vivo(async () => {
+        const el = document.getElementById('envio-vivo');
+        const bp = window.Ryr.instance(el, 'bulk-progress');
+        const live = el.querySelector('.ryr-bulk__live');
+        const said = [];
+        const mo = new MutationObserver(() => { if (live.textContent) said.push(live.textContent); });
+        mo.observe(live, { childList: true, characterData: true, subtree: true });
+        const finished = bp.run;
+        bp.update({ ...finished, status: 'scheduled', finished_at: null });
+        bp.update({ ...finished, status: 'sending', finished_at: null });
+        bp.update(finished);
+        await new Promise(r => setTimeout(r, 150));
+        mo.disconnect();
+        return said.length === 1 && said[0].startsWith('Terminó el envío');
+      });
+      checks.bulkReattach = await vivo(() => {
+        const bp = window.Ryr.instance(document.getElementById('envio-vivo'), 'bulk-progress');
+        bp.update({ ...bp.run, status: 'sending', finished_at: null });
+        return bp.polling === true;
+      }) && await page.waitForFunction(() => window.Ryr.instance(document.getElementById('envio-vivo'), 'bulk-progress').polling === false, null, { timeout: 8000 })
+        .then(() => true, () => false);
+      // An unknown polled status keeps the last good view and stops polling instead of looping.
+      await page.route('**/bulk-run-finished.json', route => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ status: 'paused' }) }));
+      const pollsBeforeUnknown = polls;
+      checks.bulkUnknownStops = await vivo(() => {
+        const bp = window.Ryr.instance(document.getElementById('envio-vivo'), 'bulk-progress');
+        bp.update({ ...bp.run, status: 'sending', finished_at: null });
+        return bp.polling;
+      }) && await page.waitForFunction(() => window.Ryr.instance(document.getElementById('envio-vivo'), 'bulk-progress').polling === false, null, { timeout: 8000 })
+        .then(() => page.waitForTimeout(2500))
+        .then(() => vivo(() => {
+          const el = document.getElementById('envio-vivo');
+          return !el.querySelector('[data-state="sending"]').hidden && el.querySelector('.ryr-bulk__done').textContent === '104';
+        }))
+        .then(ok => ok && polls === pollsBeforeUnknown + 1, () => false);
+      await page.unroute('**/bulk-run-finished.json');
+      // Nothing to send: the bar reads 0 of 1, never a maximum of 0.
+      checks.bulkEmptyBar = await vivo(() => {
+        const el = document.getElementById('envio-vivo');
+        window.Ryr.instance(el, 'bulk-progress').update({ title: 'Sin correos', status: 'finished', counts: { excluded: 3 } });
+        const bar = el.querySelector('.ryr-bulk__bar');
+        return bar.getAttribute('aria-valuemax') === '1' && bar.getAttribute('aria-valuenow') === '0' && bar.getAttribute('aria-valuetext') === '0 de 0 correos procesados';
+      });
 
       const failedChecks =Object.entries(checks).filter(([, v]) => !v).map(([k]) => k);
       const row = {
