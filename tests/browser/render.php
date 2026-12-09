@@ -31,7 +31,14 @@ $case = new class('kitchenSink') extends Ryr\Ui\Tests\TestCase
         ];
         $paginator = new LengthAwarePaginator($rows, 36, 4, 1, ['path' => '#solicitudes']);
 
-        $html = Blade::render((string) file_get_contents(__DIR__.'/kitchen-sink.blade.php'), compact('rows', 'paginator'), deleteCachedView: true);
+        // Bulk progress: the gallery run at 84 of 104 (its poll returns fixtures/bulk-run-finished.json) and the
+        // same run still scheduled, in a hidden section the smoke test drives with update().
+        config(['app.timezone' => 'America/Bogota']);
+        $envio = json_decode((string) file_get_contents(__DIR__.'/fixtures/bulk-run-sending.json'), true);
+        $programado = ['status' => 'scheduled', 'finished_at' => null, 'retries' => 0, 'failures' => [],
+            'counts' => ['pending' => 104, 'no_email' => 14, 'excluded' => 18]] + $envio;
+
+        $html = Blade::render((string) file_get_contents(__DIR__.'/kitchen-sink.blade.php'), compact('rows', 'paginator', 'envio', 'programado'), deleteCachedView: true);
 
         return preg_replace("/[ \t]+\n/", "\n", $html) ?? $html;
     }

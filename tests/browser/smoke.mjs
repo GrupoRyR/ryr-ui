@@ -123,6 +123,72 @@ for (const brand of BRANDS) {
         return new Promise(r => setTimeout(() => r(document.getElementById('abono-warn').textContent === ''), 50));
       });
 
+      // Bulk progress. The server render (the raw HTML, before any script) already has the figures and the retry
+      // form; the script writes the same text from data-run; hidden views stay silent; milestones only, once each.
+      Object.assign(checks, await page.evaluate(async () => {
+        const raw = new DOMParser().parseFromString(await (await fetch(location.href)).text(), 'text/html');
+        const at = (root, sel) => root.querySelector(sel);
+        const txt = (root, sel) => at(root, sel)?.textContent.trim();
+        const squash = node => node.textContent.replace(/\s+/g, '');
+        const sv = at(raw, '#envio-vivo');
+        const form = at(sv, 'form.ryr-bulk__retry');
+        const ok = {};
+        ok.bulkServer = txt(sv, '.ryr-bulk__done') === '84' && txt(sv, '.ryr-bulk__to-send') === '104' && txt(sv, '.ryr-bulk__left') === 'Faltan 20' &&
+          at(sv, '.ryr-bulk__bar > span').getAttribute('style') === 'transform: scaleX(0.8077)' &&
+          [...sv.querySelectorAll('.ryr-bulk__n')].map(n => n.textContent).join() === '19,1,78,3,3,14,18' &&
+          sv.querySelectorAll('.ryr-bulk__list > li').length === 6 && txt(sv, '.ryr-bulk__live') === '';
+        ok.bulkRetryForm = form?.method === 'post' && !form.hidden && !!at(form, 'input[type="hidden"][name="_token"]') &&
+          txt(form, '.ryr-bulk__retry-label') === 'Reintentar fallidos (3)' && at(raw, '#envio-oculto form.ryr-bulk__retry').hidden;
+        const el = document.getElementById('envio-oculto');
+        ok.bulkSameText = squash(el) === squash(at(raw, '#envio-oculto'));
+        const bp = window.Ryr.instance(el, 'bulk-progress');
+        const live = at(el, '.ryr-bulk__live');
+        const events = [];
+        el.addEventListener('ryr-bulk-progress-change', e => events.push(e.detail.milestone));
+        const settle = () => new Promise(r => setTimeout(r, 120));
+        const sending = await (await fetch('fixtures/bulk-run-sending.json')).json();
+        bp.update(sending);
+        await settle();
+        const retry = at(el, 'form.ryr-bulk__retry');
+        ok.bulkHiddenSilent = live.textContent === '' && events.length === 1 && txt(el, '.ryr-bulk__done') === '84' &&
+          !retry.hidden && txt(retry, '.ryr-bulk__retry-label') === 'Reintentar fallidos (3)' &&
+          txt(el, '.ryr-bulk__meta') === txt(sv, '.ryr-bulk__meta') && txt(el, '.ryr-bulk__notice-text') === txt(sv, '.ryr-bulk__notice-text');
+        document.getElementById('envio-oculto-wrap').hidden = false;
+        bp.update({ ...sending, counts: { ...sending.counts, pending: 18, sent: 79 } });
+        await settle();
+        ok.bulkNoPerRow = live.textContent === '' && txt(el, '.ryr-bulk__done') === '85';
+        const finished = await (await fetch('fixtures/bulk-run-finished.json')).json();
+        bp.update({ ...finished, status: 'sending', finished_at: null, retries: 1, counts: { ...finished.counts, pending: 3, failed: 0 }, failures: finished.failures.filter(f => f.kind === 'bounced') });
+        await settle();
+        ok.bulkRetryMilestone = live.textContent === 'Reintentando 3 correos fallidos.' && retry.hidden && el.querySelectorAll('.ryr-bulk__list > li').length === 3;
+        live.textContent = '';
+        window.Ryr.createAll(el.parentElement); // a Livewire-style re-sync from data-run: no second announcement
+        await settle();
+        ok.bulkResync = live.textContent === '' && events.length === 3;
+        document.getElementById('envio-oculto-wrap').hidden = true;
+        window.__bulkNoReload = true;
+        return ok;
+      }));
+      // The visible run polls fixtures/bulk-run-finished.json (every 2 s, only on screen), finishes and stops.
+      let polls = 0;
+      page.on('request', r => { if (r.url().includes('bulk-run-finished.json') && r.resourceType() === 'fetch') polls++; });
+      await page.locator('#envio-vivo').scrollIntoViewIfNeeded();
+      checks.bulkPoll = await page.waitForFunction(() => document.querySelector('#envio-vivo .ryr-bulk__left').textContent === 'No falta ninguno', null, { timeout: 10000 })
+        .then(() => page.waitForTimeout(150))
+        .then(() => page.evaluate(() => {
+          const el = document.getElementById('envio-vivo');
+          const txt = sel => el.querySelector(sel).textContent.trim();
+          return window.__bulkNoReload === true && txt('.ryr-bulk__done') === '104' && txt('[data-count="sent"] .ryr-bulk__n') === '98' &&
+            el.querySelector('.ryr-bulk__bar > span').style.transform === 'scaleX(1)' &&
+            !el.querySelector('[data-state="finished-failed"]').hidden && el.querySelector('[data-state="sending"]').hidden &&
+            txt('.ryr-bulk__notice-text') === 'Laura Gómez empezó este envío a las 5:00 p. m. y terminó a las 5:04 p. m.' &&
+            txt('.ryr-bulk__live') === 'Terminó el envío: 98 enviados, 3 rebotados y 3 fallidos.';
+        }))
+        .catch(() => false);
+      const pollsAtFinish = polls;
+      await page.waitForTimeout(2500);
+      checks.bulkPollStops = pollsAtFinish >= 1 && polls === pollsAtFinish;
+
       const failedChecks =Object.entries(checks).filter(([, v]) => !v).map(([k]) => k);
       const row = {
         brand, theme, width,

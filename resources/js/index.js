@@ -9,6 +9,7 @@ import { dialog, listenDialogs, openDialog } from './dialog.js';
 import { errorSummary, submitButton, table, transparency } from './forms.js';
 import { guardDrops, reducePhoto, upload } from './upload.js';
 import { moneyInput } from './money-input.js';
+import { bulkProgress } from './bulk-progress.js';
 
 const VERSION = '__RYR_VERSION__';
 
@@ -22,6 +23,7 @@ register('table', table);
 register('transparency', el => transparency(el, storage));
 register('upload', upload);
 register('money-input', moneyInput);
+register('bulk-progress', bulkProgress);
 
 const Ryr = {
   version: VERSION,

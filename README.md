@@ -93,6 +93,7 @@ All are anonymous Blade components under `x-ryr::`. Props follow Flux: `variant`
 | `pagination` | `<x-ryr::pagination :paginator="$clientes" />` (paginate, simplePaginate, cursorPaginate; keeps the query string) |
 | `empty` | `<x-ryr::empty title="…" description="…"><x-ryr::button …/></x-ryr::empty>` |
 | `upload` | `<x-ryr::upload name="soportes[]" label="Soporte" />` (see below) |
+| `bulk-progress` | `<x-ryr::bulk-progress :run="$envio" :per-minute="25" poll="{{ route('cobro.envios.estado', $envio) }}" retry="{{ route('cobro.envios.reintentar', $envio) }}" />` (see below) |
 | `icon` | `<x-ryr::icon name="check" />`; names in `src/Support/Icons.php` |
 
 ### Forms and errors
@@ -107,6 +108,16 @@ The `<input type="file">` sits inside its label, so keyboard and no-JS work. Wit
 - `mode="events"`: each ready file fires `ryr-upload-file` (`event.detail = { id, file, original, upload }`); the app uploads it (Livewire `$wire.upload('soportes', file, …)`, a presigned R2 URL…) and reports `upload.progress(id, percent)`, `upload.done(id)` or `upload.fail(id, message)`. `ryr-upload-remove` and `ryr-upload-retry` tell the app what the person did. `Ryr.upload(el).errors()` lists what the error summary should say.
 
 Validate again on the server: `'soportes.*' => 'file|mimes:jpg,jpeg,png,pdf|max:10240'`.
+
+### Bulk progress
+
+`<x-ryr::bulk-progress>` shows one bulk mail run: seven counters (icon + word), a neutral bar of the mails processed (excluded clients and clients without e-mail stay out of it), «a N por minuto» without a time estimate, and the failed and bounced mails with their reason. The server render is complete from the run, so a reload or a second person sees the same view.
+
+- `run` (array, `Arrayable` or object, snake_case keys): `title`, `status` (`scheduled`, `sending`, `finished`), `started_at` (the planned start while scheduled), `finished_at`, `started_by`, `retries` (raise it on every retry so the view can say so), `counts` (`pending`, `sending`, `sent`, `bounced`, `failed`, `no_email`, `excluded`) and `failures` (`client`, `email`, `reason`, `kind`: `failed` or `bounced`). Times print in the app timezone as «5:00 p. m.».
+- `poll` (optional): a GET route that returns the same shape, `response()->json(\Ryr\Ui\Support\BulkRun::from($envio))`. The script reads it every `interval` seconds (default 5) while the run is open and the view is on screen, backs off on errors and stops when the run finishes. Livewire apps leave `poll` out and put `wire:poll.5s.visible` on their own wrapper; the morph re-syncs the view without saying a milestone twice.
+- `retry` (optional): a POST route that queues the failed mails again (never the bounced ones). The form carries `@csrf`, shows only while there are failed mails and works without JS.
+- A polite live region says milestones only: start, 25, 50 and 75 %, first failure, retry and end. A hidden view says nothing.
+- JS: `Ryr.instance(el, 'bulk-progress').update(run)` pushes a state; every change fires `ryr-bulk-progress-change` (`event.detail = { run, milestone }`).
 
 ### JavaScript
 

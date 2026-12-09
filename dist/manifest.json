@@ -2,14 +2,14 @@
   "version": "2.0.0-beta.1",
   "files": {
     "ryr.css": {
-      "hash": "3fd1c0a0210f",
-      "bytes": 69636,
-      "gzip": 8615
+      "hash": "21e7aecd7afc",
+      "bytes": 72213,
+      "gzip": 9024
     },
     "ryr.js": {
-      "hash": "8761cf40a294",
-      "bytes": 23444,
-      "gzip": 9033
+      "hash": "b1cb24e81849",
+      "bytes": 30416,
+      "gzip": 11610
     },
     "tokens.json": {
       "hash": "1e364f88dbb3",

@@ -135,6 +135,22 @@
         <x-ryr::backing><x-ryr::pagination :paginator="$paginator" /></x-ryr::backing>
     </x-ryr::panel>
 
+    <x-ryr::panel as="section" aria-labelledby="h-envio">
+        <div class="ryr-stack">
+            <h2 id="h-envio">Envío de cobro</h2>
+            <x-ryr::bulk-progress id="envio-vivo" :run="$envio" :per-minute="25" poll="fixtures/bulk-run-finished.json" :interval="2" retry="#reintentar" />
+        </div>
+    </x-ryr::panel>
+
+    <div id="envio-oculto-wrap" hidden>
+        <x-ryr::panel as="section" aria-labelledby="h-envio-oculto">
+            <div class="ryr-stack">
+                <h2 id="h-envio-oculto">Envío programado</h2>
+                <x-ryr::bulk-progress id="envio-oculto" :run="$programado" :per-minute="25" retry="#reintentar" />
+            </div>
+        </x-ryr::panel>
+    </div>
+
     <x-ryr::panel>
         <x-ryr::empty title="Todavía no tienes solicitudes" description="Cuando envíes una, verás aquí en qué paso va." :level="2">
             <x-ryr::button variant="secondary" href="#nueva">Crear la primera</x-ryr::button>
