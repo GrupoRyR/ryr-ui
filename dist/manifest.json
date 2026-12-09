@@ -1,0 +1,25 @@
+{
+  "version": "2.0.0-beta.1",
+  "files": {
+    "ryr.css": {
+      "hash": "43f789f13a54",
+      "bytes": 68924,
+      "gzip": 8509
+    },
+    "ryr.js": {
+      "hash": "1e1c1fa79537",
+      "bytes": 20099,
+      "gzip": 7756
+    },
+    "tokens.json": {
+      "hash": "1e364f88dbb3",
+      "bytes": 44096,
+      "gzip": 3159
+    },
+    "tailwind-theme.css": {
+      "hash": "b421957cc7a7",
+      "bytes": 2494,
+      "gzip": 677
+    }
+  }
+}
