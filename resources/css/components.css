@@ -234,7 +234,7 @@ select.ryr-input {
   .ryr-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .ryr-table tbody tr { display: grid; gap: 4px; height: auto; padding: 12px 14px; border-bottom: 1px solid var(--ryr-border); }
   .ryr-table tbody tr:last-child { border-bottom: 0; }
-  .ryr-table tbody td { display: grid; grid-template-columns: minmax(6.5em, 38%) minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 0; border: 0; text-align: left; }
+  .ryr-table tbody td { display: grid; grid-template-columns: minmax(6.5em, 38%) minmax(0, 1fr); gap: 10px; align-items: baseline; justify-items: start; padding: 0; border: 0; text-align: left; }
   .ryr-table tbody td[data-align] { text-align: left; }
   .ryr-table tbody td::before { content: attr(data-label); color: var(--ryr-ink-2); font-size: .82rem; }
   .ryr-table tbody td:not([data-label]), .ryr-table tbody td[data-label=''] { display: block; }

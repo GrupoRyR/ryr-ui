@@ -2,9 +2,9 @@
   "version": "2.0.0-beta.1",
   "files": {
     "ryr.css": {
-      "hash": "bfa124e37d25",
-      "bytes": 68932,
-      "gzip": 8486
+      "hash": "336dfd48e880",
+      "bytes": 68952,
+      "gzip": 8490
     },
     "ryr.js": {
       "hash": "b6c3cbb259a3",
