@@ -31,7 +31,24 @@ $case = new class('kitchenSink') extends Ryr\Ui\Tests\TestCase
         ];
         $paginator = new LengthAwarePaginator($rows, 36, 4, 1, ['path' => '#solicitudes']);
 
-        $html = Blade::render((string) file_get_contents(__DIR__.'/kitchen-sink.blade.php'), compact('rows', 'paginator'), deleteCachedView: true);
+        // Bulk progress: the gallery run at 84 of 104 (its poll returns fixtures/bulk-run-finished.json) and the
+        // same run still scheduled, in a hidden section the smoke test drives with update().
+        config(['app.timezone' => 'America/Bogota']);
+        $envio = json_decode((string) file_get_contents(__DIR__.'/fixtures/bulk-run-sending.json'), true);
+        $programado = ['status' => 'scheduled', 'finished_at' => null, 'retries' => 0, 'failures' => [],
+            'counts' => ['pending' => 104, 'no_email' => 14, 'excluded' => 18]] + $envio;
+
+        // Viewer: the support with a photo stored sideways, a small photo and a 2-page PDF (fixtures/viewer, made by
+        // fixtures/make-viewer-fixtures.mjs), and a second support to check that two viewers stay independent.
+        $soporte = [
+            ['url' => 'fixtures/viewer/recibo-de-lado.png', 'name' => 'recibo-de-lado.png', 'label' => 'Foto del recibo de consignación, tomada de lado'],
+            ['url' => 'fixtures/viewer/comprobante.png', 'name' => 'comprobante.png', 'label' => 'Foto del comprobante de transferencia'],
+            ['url' => 'fixtures/viewer/extracto.pdf', 'name' => 'extracto.pdf', 'label' => 'Extracto bancario de ejemplo, 2 páginas'],
+            ['name' => 'sin-url.jpg'],
+        ];
+        $otro = [$soporte[1], $soporte[0]];
+
+        $html = Blade::render((string) file_get_contents(__DIR__.'/kitchen-sink.blade.php'), compact('rows', 'paginator', 'envio', 'programado', 'soporte', 'otro'), deleteCachedView: true);
 
         return preg_replace("/[ \t]+\n/", "\n", $html) ?? $html;
     }

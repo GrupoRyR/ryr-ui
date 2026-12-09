@@ -256,6 +256,96 @@ select.ryr-input {
 .ryr-progress { height: 8px; border-radius: var(--ryr-radius-pill); background: var(--ryr-border); overflow: hidden; }
 .ryr-progress > span { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--ryr-btn); transition: width var(--ryr-duration-base) linear; }
 
+/* ---------- bulk progress: one mail run, a neutral bar and counters with icon + word ---------- */
+.ryr-bulk { display: grid; gap: 14px; min-width: 0; }
+.ryr-bulk [hidden] { display: none !important; }
+.ryr-bulk__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px 14px; }
+.ryr-bulk__head > div { display: grid; gap: 2px; min-width: 0; }
+.ryr-bulk__title:focus { outline: none; }
+.ryr-bulk__title:focus-visible { outline: 2px solid var(--ryr-focus); outline-offset: 2px; }
+.ryr-bulk__meta, .ryr-bulk__out, .ryr-bulk__note, .ryr-bulk__empty { font-size: .84rem; color: var(--ryr-ink-2); }
+.ryr-bulk__progress { display: grid; gap: 6px; }
+.ryr-bulk__line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: .92rem; font-variant-numeric: tabular-nums; }
+.ryr-bulk__left { font-weight: 700; }
+/* No company colour: the bar is ink-2 and moves with transform, never width; no motion when motion is reduced. */
+.ryr-bulk__bar { height: 10px; }
+.ryr-bulk__bar > span { width: 100%; transform: scaleX(0); transform-origin: left center; background: var(--ryr-ink-2); transition: transform var(--ryr-duration-base) var(--ryr-ease-out); }
+@media (prefers-reduced-motion: reduce) { .ryr-bulk__bar > span { transition: none; } }
+:root[data-motion='reducido'] .ryr-bulk__bar > span { transition: none; }
+@media (forced-colors: active) { .ryr-bulk__bar { border: 1px solid CanvasText; } .ryr-bulk__bar > span { background: CanvasText; } }
+.ryr-bulk__counts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; }
+.ryr-bulk__count { display: grid; gap: 2px; min-width: 0; padding: 10px 12px; border-radius: var(--ryr-radius-m); box-shadow: inset 0 0 0 1px var(--ryr-border); }
+.ryr-bulk__label { display: inline-flex; align-items: center; gap: 6px; font-size: .84rem; font-weight: 700; }
+.ryr-bulk__label svg { width: 16px; height: 16px; flex: none; color: var(--ryr-ink-2); }
+.ryr-bulk__count[data-count='sent'] svg { color: var(--ryr-ok); }
+.ryr-bulk__count[data-count='bounced'] svg { color: var(--ryr-warn); }
+.ryr-bulk__count[data-count='failed'] svg { color: var(--ryr-crit); }
+.ryr-bulk__n { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.ryr-bulk__failures { display: grid; gap: 8px; }
+.ryr-bulk__failures-title { margin: 0; font-size: .95rem; line-height: 1.2; }
+.ryr-bulk__list-wrap { max-height: 300px; overflow: auto; border-radius: var(--ryr-radius-m); }
+.ryr-bulk__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ryr-bulk__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: 8px 12px; border-radius: var(--ryr-radius-m); box-shadow: inset 0 0 0 1px var(--ryr-border); }
+.ryr-bulk__client { font-weight: 700; overflow-wrap: anywhere; }
+.ryr-bulk__reason { grid-column: 1 / -1; font-size: .84rem; color: var(--ryr-ink-2); overflow-wrap: anywhere; }
+.ryr-bulk__foot { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+
+/* ---------- viewer: file row, stage, tools. The stage only ever changes `transform` (compositor work, no layout) ---------- */
+.ryr-viewer { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
+.ryr-viewer [hidden] { display: none !important; }
+.ryr-viewer__nav, .ryr-viewer__tools { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.ryr-viewer__name { flex: 1; min-width: 0; display: grid; text-align: center; line-height: 1.25; }
+.ryr-viewer__file { font-weight: 700; font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ryr-viewer__count { font-size: .8rem; color: var(--ryr-ink-2); font-variant-numeric: tabular-nums; }
+.ryr-viewer__stage { position: relative; overflow: hidden; height: var(--ryr-viewer-height, 380px); border-radius: var(--ryr-radius-s);
+  background: color-mix(in oklab, var(--ryr-ink), transparent 92%); box-shadow: inset 0 0 0 1px var(--ryr-border);
+  touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+/* Whole-file scale: pan-y lets a vertical swipe scroll the sheet on phones while horizontal drags and two-finger
+   pinches still reach the script (pinch-zoom is left out on purpose: it would zoom the whole page). Zoomed in,
+   panned or fitted to the width (is-zoomed), every gesture belongs to the photo. */
+.ryr-viewer__stage.is-zoomed { touch-action: none; }
+.ryr-viewer__stage.is-dragging { cursor: grabbing; }
+.ryr-viewer__stage.is-dragging img { will-change: transform; }
+/* A PDF brings its own scrolling and zoom: no drag, normal touch. */
+.ryr-viewer__stage[data-type='pdf'] { cursor: auto; touch-action: auto; }
+/* Without JS the photo just fits; with JS (is-live) it takes its natural size and the transform scales it. */
+.ryr-viewer__stage img { position: absolute; left: 50%; top: 50%; max-width: 100%; max-height: 100%; translate: -50% -50%;
+  transform-origin: 50% 50%; pointer-events: none; -webkit-user-drag: none; box-shadow: 0 1px 4px rgb(0 0 0 / .22); }
+.ryr-viewer__stage.is-live img { max-width: none; max-height: none; translate: none; }
+.ryr-viewer__stage.is-smooth img { transition: transform var(--ryr-duration-base) var(--ryr-ease-out); }
+@media (prefers-reduced-motion: reduce) { .ryr-viewer__stage.is-smooth img { transition: none; } }
+:root[data-motion='reducido'] .ryr-viewer__stage.is-smooth img { transition: none; }
+.ryr-viewer__stage object { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.ryr-viewer__fallback { padding: 16px; }
+.ryr-viewer__loading { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 8px; padding: 16px; text-align: center; color: var(--ryr-ink-2); font-size: .88rem; }
+.ryr-viewer__img-tools { display: contents; }
+.ryr-viewer__zoom { min-width: 3.4em; text-align: center; font-size: .84rem; color: var(--ryr-ink-2); font-variant-numeric: tabular-nums; }
+.ryr-viewer__note { flex: 1; min-width: 12em; font-size: .82rem; color: var(--ryr-ink-2); }
+.ryr-viewer__download { margin-left: auto; }
+.ryr-viewer__list { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; font-size: .88rem; }
+.ryr-viewer__list a { color: inherit; overflow-wrap: anywhere; }
+.ryr-viewer__empty { padding: 16px; color: var(--ryr-ink-2); }
+.ryr-viewer__collapse, .ryr-viewer.is-fullscreen .ryr-viewer__expand { display: none; }
+.ryr-viewer.is-fullscreen .ryr-viewer__collapse { display: inline-block; }
+@media (forced-colors: active) { .ryr-viewer__stage { border: 1px solid CanvasText; } }
+
+/* Full screen: native modal <dialog> (focus trapped, Esc closes). The same viewer node moves in and back. */
+.ryr-dialog.ryr-viewer-full { width: calc(100% - 16px); max-width: none; height: calc(100dvh - 16px); max-height: none; margin: 8px auto; }
+.ryr-viewer-full[open] { display: flex; flex-direction: column; }
+.ryr-dialog.ryr-viewer-full > .ryr-backing { flex: 1; min-height: 0; max-height: none; overflow: hidden; display: flex; flex-direction: column; gap: 10px; padding: 0 16px 16px; }
+.ryr-viewer-full .ryr-dialog__head { padding: 14px 0 0; }
+.ryr-viewer-full .ryr-dialog__head h2 { padding-top: 0; }
+.ryr-viewer-full__text { display: grid; gap: 2px; min-width: 0; }
+.ryr-viewer-full__text p { font-size: .87rem; }
+.ryr-viewer-full__place { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.ryr-viewer-full .ryr-viewer { flex: 1; }
+.ryr-viewer-full .ryr-viewer__stage { flex: 1; height: auto; min-height: 200px; }
+@media (max-width: 699px) {
+  .ryr-dialog.ryr-viewer-full { width: 100%; height: 100dvh; margin: 0; border-radius: 0; }
+  .ryr-dialog.ryr-viewer-full > .ryr-backing { border-radius: 0; padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px calc(env(safe-area-inset-bottom, 0px) + 12px); }
+  .ryr-viewer-full .ryr-dialog__head { padding-top: 0; }
+}
+
 /* ---------- upload: real <input type="file"> inside its label (works without JS) ---------- */
 .ryr-upload { display: grid; gap: 10px; min-width: 0; }
 .ryr-upload__zone {
