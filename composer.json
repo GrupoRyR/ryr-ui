@@ -32,7 +32,8 @@
         }
     },
     "scripts": {
-        "test": "phpunit"
+        "test": "phpunit",
+        "kitchen-sink": "php tests/browser/render.php"
     },
     "config": {
         "sort-packages": true
