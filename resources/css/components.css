@@ -72,6 +72,17 @@ select.ryr-input {
   background-size: 5px 5px; background-repeat: no-repeat;
 }
 
+/* ---------- money input: «$» outside the editable text, warning that never blocks ---------- */
+.ryr-money { position: relative; min-width: 0; }
+.ryr-money__prefix { position: absolute; left: 14px; top: 50%; translate: 0 -50%; color: var(--ryr-ink-2); font-weight: 700; pointer-events: none; }
+.ryr-money__prefix + .ryr-money__input { padding-left: 30px; }
+.ryr-money[data-prefix-length='2'] .ryr-money__input { padding-left: calc(20px + 2.4ch); }
+.ryr-money[data-prefix-length='3'] .ryr-money__input { padding-left: calc(20px + 3.6ch); }
+.ryr-money[data-prefix-length='4'] .ryr-money__input { padding-left: calc(20px + 4.8ch); }
+.ryr-money__warn { display: flex; gap: 6px; align-items: center; color: var(--ryr-warn); font-size: .84rem; font-weight: 700; }
+.ryr-money__warn:empty { display: none; }
+.ryr-money__warn svg { width: 16px; height: 16px; flex: none; }
+
 /* ---------- checkbox ---------- */
 .ryr-check { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; row-gap: 2px; align-items: start; min-width: 0; }
 .ryr-check__input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--ryr-btn); cursor: pointer; }

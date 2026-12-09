@@ -4,6 +4,10 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+- `<x-ryr::money-input>`: Colombian peso field for Gestor de Cartera (gallery «Campo de pesos», approved 2026-12-09). Thousands «.» while typing, decimal «,», `decimals` 0 to 2 (default 0, a typed comma is then ignored), pasted «1.215.500», «1215500» or Excel/SAP «1234567.50» read in their notation, caret kept after the same digit, «$» `prefix` outside the editable text. Without JS the visible input carries the `name`; with JS the plain number travels in a hidden input. A minus sign is refused with a message. `max` (and `max-message`) shows a `warn` notice with icon next to the field that never blocks the submit; `data-max` may change at runtime. Errors follow `<x-ryr::input>`.
+- `resources/js/money.js`: pure helpers `cleanMoney`, `formatTyped`, `formatClean`, `normalizePasted` (with node tests) behind the `ryr-money-input` module.
+
 ## [2.0.0-beta.1]
 
 First beta of the `marca-ryr` 2.0 package: look B «Líquido» with the frame, from the gallery approved on 2026-12-04.

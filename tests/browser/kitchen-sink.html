@@ -164,15 +164,39 @@ Mostrar aviso
     </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px">
                 <div class="ryr-field"  data-error >
-    <label class="ryr-label" for="monto">Monto en pesos</label>
-    <input type="text" id="monto" name="monto" aria-invalid="true" aria-describedby="monto-hint monto-error" class="ryr-input" inputmode="numeric">
+        <label class="ryr-label" for="monto">Monto en pesos</label>
+        <div class="ryr-money" data-module="ryr-money-input" data-decimals="0" data-prefix="$" data-prefix-length="1"  >
+                <span class="ryr-money__prefix" aria-hidden="true">$</span>
+                <input type="text" id="monto" name="monto" inputmode="numeric" autocomplete="off" aria-invalid="true" aria-describedby="monto-hint monto-warn monto-error" class="ryr-input ryr-input--num ryr-money__input" enterkeyhint="next">
+    </div>
         <p class="ryr-hint" id="monto-hint">Más de $ 20 M lo aprueba la gerente.</p>
-            <p class="ryr-error" id="monto-error"><svg class="ryr-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5v.01"/></g></svg><span><span class="ryr-sr-only">Error: </span>El monto debe ser mayor que cero.</span></p>
+        <p class="ryr-money__warn" id="monto-warn" role="status"></p>
+        <p class="ryr-error" id="monto-error"><svg class="ryr-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5v.01"/></g></svg><span><span class="ryr-sr-only">Error: </span>El monto debe ser mayor que cero.</span></p>
     </div>
                 <div class="ryr-field" >
     <label class="ryr-label" for="fecha">Fecha de pago</label>
     <input type="date" id="fecha" name="fecha" value="2026-12-11" class="ryr-input">
         </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px">
+                <div class="ryr-field" >
+        <label class="ryr-label" for="abono">Abono a FV-10482</label>
+        <div class="ryr-money" data-module="ryr-money-input" data-decimals="0" data-prefix="$" data-prefix-length="1"  data-max="3480000"  >
+                <span class="ryr-money__prefix" aria-hidden="true">$</span>
+                <input type="text" id="abono" name="abono" value="4000000" inputmode="numeric" autocomplete="off" aria-describedby="abono-hint abono-warn" class="ryr-input ryr-input--num ryr-money__input">
+    </div>
+        <p class="ryr-hint" id="abono-hint">Saldo abierto: $ 3.480.000.</p>
+        <p class="ryr-money__warn" id="abono-warn" role="status"><svg class="ryr-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5v.01"/></g></svg><span>Supera el saldo abierto ($ 3.480.000).</span></p>
+    </div>
+                <div class="ryr-field" >
+        <label class="ryr-label" for="centavos">Valor con centavos</label>
+        <div class="ryr-money" data-module="ryr-money-input" data-decimals="2" data-prefix="$" data-prefix-length="1"  >
+                <span class="ryr-money__prefix" aria-hidden="true">$</span>
+                <input type="text" id="centavos" name="centavos" value="1215500.5" inputmode="decimal" autocomplete="off" aria-describedby="centavos-hint centavos-warn" class="ryr-input ryr-input--num ryr-money__input">
+    </div>
+        <p class="ryr-hint" id="centavos-hint">Coma para los centavos.</p>
+        <p class="ryr-money__warn" id="centavos-warn" role="status"></p>
+    </div>
             </div>
             <div class="ryr-field" >
     <label class="ryr-label" for="correo">Correo de aviso</label>

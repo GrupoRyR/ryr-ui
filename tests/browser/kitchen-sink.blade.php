@@ -95,8 +95,12 @@
             <x-ryr::error-summary />
             <x-ryr::input name="proveedor" label="Proveedor" placeholder="Nombre o NIT" autocomplete="organization" enterkeyhint="next" />
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px">
-                <x-ryr::input name="monto" label="Monto en pesos" hint="Más de $ 20 M lo aprueba la gerente." inputmode="numeric" />
+                <x-ryr::money-input name="monto" label="Monto en pesos" hint="Más de $ 20 M lo aprueba la gerente." enterkeyhint="next" />
                 <x-ryr::input name="fecha" label="Fecha de pago" type="date" value="2026-12-11" />
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px">
+                <x-ryr::money-input name="abono" label="Abono a FV-10482" hint="Saldo abierto: $ 3.480.000." :max="3480000" :value="4000000" />
+                <x-ryr::money-input name="centavos" label="Valor con centavos" hint="Coma para los centavos." :decimals="2" :value="1215500.5" />
             </div>
             <x-ryr::input name="correo" label="Correo de aviso" type="email" value="tesoreria@segurex.com.co" />
             <x-ryr::select name="cc" label="Centro de costo" placeholder="Elige uno" :options="['bog' => 'Operaciones Bogotá', 'com' => 'Comercial', 'fun' => 'Planta Funza']" />

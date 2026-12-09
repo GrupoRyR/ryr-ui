@@ -75,6 +75,7 @@ All are anonymous Blade components under `x-ryr::`. Props follow Flux: `variant`
 | `page-header` | `<x-ryr::page-header title="Solicitudes" context="Tesorería" description="…"><x-slot:actions>…</x-slot:actions></x-ryr::page-header>` |
 | `button` | `<x-ryr::button variant="primary" icon="plus" href="/nueva">Nueva solicitud</x-ryr::button>`, `<x-ryr::button icon="more" label="Más acciones" />`, `type="submit"` shows «Enviando…» by itself |
 | `input` | `<x-ryr::input name="monto" label="Monto en pesos" hint="…" inputmode="numeric" />` (text, email, number, date, search, tel, url, password…) |
+| `money-input` | `<x-ryr::money-input name="valor" label="Valor prometido" hint="Saldo abierto: $ 7.599.750." :max="$saldo" />`, `:decimals="2" :value="1215500.5"`: pesos with thousands dots, plain number in a hidden input, `max` warns without blocking |
 | `select` | `<x-ryr::select name="cc" label="Centro de costo" placeholder="Elige uno" :options="$centros" />` |
 | `textarea` | `<x-ryr::textarea name="obs" label="Observaciones" hint="Opcional" />` |
 | `checkbox` | `<x-ryr::checkbox name="clientes[]" :value="$c->id" :label="$c->nombre" />` |

@@ -73,7 +73,57 @@ for (const brand of BRANDS) {
       await page.evaluate(() => { const s = document.getElementById('ryr-transparencia'); s.click(); });
       checks.transparency = await page.evaluate(() => document.documentElement.dataset.transparencia === 'reducida' && localStorage.getItem('ryr:transparencia') === 'reducida');
 
-      const failedChecks = Object.entries(checks).filter(([, v]) => !v).map(([k]) => k);
+      // Money input: typing formats and fills the hidden input, a minus is refused, a paste from Excel keeps its
+      // decimal, and the over-max warning shows without marking the field invalid.
+      checks.moneyStart = await page.evaluate(() => {
+        const abono = document.getElementById('abono');
+        const warn = document.getElementById('abono-warn');
+        return !abono.hasAttribute('name') && abono.value === '4.000.000' &&
+          abono.parentElement.querySelector('input[type="hidden"][name="abono"]')?.value === '4000000' &&
+          warn.textContent.trim() === 'Supera el saldo abierto ($ 3.480.000).' && !!warn.querySelector('svg') &&
+          abono.getAttribute('aria-invalid') !== 'true' && abono.validity.valid &&
+          document.getElementById('centavos').value === '1.215.500,5';
+      });
+      await page.click('#monto');
+      await page.keyboard.type('1215500');
+      checks.moneyTyped = await page.evaluate(() => {
+        const monto = document.getElementById('monto');
+        return monto.value === '1.215.500' && !monto.hasAttribute('name') &&
+          document.querySelector('#nueva input[type="hidden"][name="monto"]')?.value === '1215500';
+      });
+      // «1.215.5|00» + 9 -> «12.155.9|00»: the caret stays after the digit just typed.
+      await page.keyboard.press('ArrowLeft');
+      await page.keyboard.press('ArrowLeft');
+      await page.keyboard.type('9');
+      checks.moneyCaret = await page.evaluate(() => {
+        const monto = document.getElementById('monto');
+        return monto.value === '12.155.900' && monto.selectionStart === 8 &&
+          document.querySelector('#nueva input[type="hidden"][name="monto"]').value === '12155900';
+      });
+      await page.keyboard.type('-');
+      checks.moneyMinus = await page.evaluate(() =>
+        document.getElementById('monto').value === '12.155.900' &&
+        document.getElementById('monto-warn').textContent.includes('sin signo menos'));
+      await page.keyboard.press('End');
+      await page.keyboard.type(',');
+      checks.moneyCommaIgnored = await page.evaluate(() =>
+        document.getElementById('monto').value === '12.155.900' && document.getElementById('monto-warn').textContent === '');
+      checks.moneyPaste =await page.evaluate(() => {
+        const cents = document.getElementById('centavos');
+        cents.focus();
+        cents.select();
+        const data = new DataTransfer();
+        data.setData('text', '1234567.50');
+        cents.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+        return cents.value === '1.234.567,50' && cents.parentElement.querySelector('input[type="hidden"]').value === '1234567.50';
+      });
+      checks.moneyMaxLive = await page.evaluate(() => {
+        const wrap = document.getElementById('abono').closest('.ryr-money');
+        wrap.dataset.max = '5000000';
+        return new Promise(r => setTimeout(() => r(document.getElementById('abono-warn').textContent === ''), 50));
+      });
+
+      const failedChecks =Object.entries(checks).filter(([, v]) => !v).map(([k]) => k);
       const row = {
         brand, theme, width,
         axe: serious.map(v => `${v.id} (${v.impact}): ${v.nodes.length} node(s) ${v.nodes.slice(0, 3).map(n => n.target.join(' ')).join(' | ')}`),
