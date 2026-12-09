@@ -51,6 +51,9 @@ export function viewer(el) {
   const paint = () => {
     if (!img) return;
     img.style.transform = transformOf(view);
+    // At the whole-file scale a vertical swipe scrolls the sheet (touch-action: pan-y); zoomed in, panned or fitted
+    // to the width, every gesture belongs to the photo (touch-action: none).
+    stage.classList.toggle('is-zoomed', view.mode !== 'fit' || isZoomedIn(view, box(), size));
     if (zoomEl) zoomEl.textContent = `${Math.round(view.s * 100)} %`;
   };
   const refit = mode => {
@@ -106,7 +109,7 @@ export function viewer(el) {
     if (nameEl) { nameEl.textContent = f.name; nameEl.title = f.name; }
     if (countEl) countEl.textContent = `${i + 1} de ${n}`;
     stage.dataset.type = f.type;
-    stage.classList.remove('is-smooth');
+    stage.classList.remove('is-smooth', 'is-zoomed');
     stage.setAttribute('aria-label', `Archivo ${i + 1} de ${n}: ${f.name}`);
     if (imgTools) imgTools.hidden = f.type === 'pdf';
     if (note) note.hidden = f.type !== 'pdf';
@@ -176,6 +179,10 @@ export function viewer(el) {
     head.append(text, close);
     backing.append(head, node('div', 'ryr-viewer-full__place'));
     d.append(backing);
+    // Esc only leaves full screen: it never reaches the page's own Esc handlers (a side panel closing in the same
+    // keystroke). stopPropagation keeps the dialog's default close.
+    d.addEventListener('keydown', e => { if (e.key === 'Escape') e.stopPropagation(); });
+    d.addEventListener('cancel', e => e.stopPropagation());
     d.addEventListener('close', restore);
     document.body.append(d);
     return d;
@@ -209,6 +216,7 @@ export function viewer(el) {
     marker.replaceWith(el);
     marker = null;
     setFullscreenButton(false);
+    if (releaseIfGone()) return; // the place it came from left the page while in full screen
     // Focus goes back to «Pantalla completa». Checked again on the next frame in case the browser's own dialog focus
     // restore lands on <body>: that button moved into the dialog and back.
     const b = btn('fullscreen');
@@ -294,13 +302,27 @@ export function viewer(el) {
     else { const p = rel(e.clientX, e.clientY); zoom(2, p.x, p.y); }
   });
   // The first file loads when the stage first gets a size (the viewer is shown); later sizes refit the photo.
-  new ResizeObserver(() => {
+  // A viewer that left the page (it reports 0 × 0) releases the observer and its full-screen <dialog>.
+  let released = false;
+  function releaseIfGone() {
+    if (el.isConnected) return false;
+    if (!released) {
+      released = true;
+      resizer.disconnect();
+      dlg?.remove();
+      dlg = null;
+    }
+    return true;
+  }
+  const resizer = new ResizeObserver(() => {
+    if (releaseIfGone()) return;
     const b = box();
     if (!b.w || !b.h || !files.length) return;
     if (!started) { started = true; show(index, false); return; }
     stage.classList.remove('is-smooth');
     relayout();
-  }).observe(stage);
+  });
+  resizer.observe(stage);
 
   reveal();
   const api = {
@@ -312,6 +334,8 @@ export function viewer(el) {
     get index() { return index; },
     // Ryr.createAll calls this on a running viewer: show new files, or redraw after a morph reset the markup.
     update() {
+      if (releaseIfGone()) return;
+      if (released) { released = false; resizer.observe(stage); } // moved back into the page by a morph
       const changed = el.dataset.files !== raw;
       if (changed) { raw = el.dataset.files; files = readFiles(el); views = new Map(); index = 0; }
       reveal();

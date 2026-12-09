@@ -68,6 +68,24 @@ class ViewerFilesTest extends TestCase
         $this->assertSame('https://r2.example.test/ok.jpg', $files[0]['download'], 'an unsafe download URL falls back to the view URL');
     }
 
+    public function test_a_plain_space_in_the_url_is_encoded_and_only_control_characters_reject_it(): void
+    {
+        $files = ViewerFiles::from([
+            ['url' => '  /storage/soportes/recibo de pago.jpg  '],
+            ['url' => 'https://r2.example.test/a b.pdf', 'download' => 'https://r2.example.test/a b.pdf?dl=1'],
+            ['url' => "/storage/a
+b.jpg"],
+            ['url' => "/storage/ab.jpg"],
+            ['url' => 'javascript :alert(1)'],
+        ]);
+
+        $this->assertSame('/storage/soportes/recibo%20de%20pago.jpg', $files[0]['url']);
+        $this->assertSame('recibo de pago.jpg', $files[0]['name']);
+        $this->assertSame(['https://r2.example.test/a%20b.pdf', 'https://r2.example.test/a%20b.pdf?dl=1', 'pdf'], [$files[1]['url'], $files[1]['download'], $files[1]['type']]);
+        $this->assertSame('javascript%20:alert(1)', $files[2]['url'] ?? null, 'a space before the colon makes it a relative path, never a scheme');
+        $this->assertCount(3, $files, 'newline and DEL reject the entry');
+    }
+
     public function test_it_accepts_collections_models_and_plain_objects(): void
     {
         $object = new \stdClass;

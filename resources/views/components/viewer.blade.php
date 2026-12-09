@@ -7,7 +7,7 @@
     normalised by Ryr\Ui\Support\ViewerFiles (type inferred from the extension, entries without a URL left out).
     summary is the subtitle in full screen (a native modal <dialog>; the same node moves in and back, so zoom and
     rotation persist). Keys act only with focus inside: ← → files, + − zoom, 0 whole file, W width, R rotate,
-    Shift + arrows pan. Without JS the first file shows and every file has a link. JS: el.ryrViewer.go(i) or
+    Shift + arrows pan. :fullscreen="false" leaves the full-screen button out. Without JS the first file shows and every file has a link. JS: el.ryrViewer.go(i) or
     Ryr.instance(el, 'viewer').go(i); event ryr-viewer-change { index, name }. The URLs are the app's signed URLs:
     its CSP must allow their host in img-src and object-src (and frame-src for Chromium's PDF viewer).
 --}}
@@ -44,7 +44,6 @@
     'data-module' => $count ? 'ryr-viewer' : null,
     'data-files' => $count ? json_encode($files, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null,
     'data-summary' => filled($summary) ? $summary : null,
-    'data-fullscreen' => $fullscreen ? null : 'false',
 ]) }}>
 @if ($first === null)
     <p class="ryr-viewer__empty">No hay archivos para mostrar.</p>

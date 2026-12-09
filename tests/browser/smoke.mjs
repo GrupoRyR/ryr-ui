@@ -347,6 +347,12 @@ for (const brand of BRANDS) {
       checks.viewerKeysNeedFocus = JSON.stringify(await viewer('visor-a')) === JSON.stringify(clicked);
       await page.locator('#visor-b').scrollIntoViewIfNeeded();
       checks.viewerSecond = await photo('visor-b', 'comprobante.png');
+      // Whole-file scale: pan-y lets a vertical swipe scroll the sheet; zoomed in (or panned), the photo takes every gesture.
+      checks.viewerTouch = await page.evaluate(() => {
+        const a = document.querySelector('#visor-a .ryr-viewer__stage'), b = document.querySelector('#visor-b .ryr-viewer__stage');
+        return getComputedStyle(b).touchAction === 'pan-y' && !b.classList.contains('is-zoomed') &&
+          getComputedStyle(a).touchAction === 'none' && a.classList.contains('is-zoomed');
+      });
       await page.focus('#visor-b .ryr-viewer__stage');
       await key('ArrowRight');
       checks.viewerIndependent = await photo('visor-b', 'recibo-de-lado.png') && (await viewer('visor-b')).count === '2 de 2' &&
@@ -386,12 +392,41 @@ for (const brand of BRANDS) {
       await page.screenshot({ path: join(OUT, `viewer-full-${brand}-${theme}-${width}.png`) });
       await key('r');
       const turnedInFull = (await viewer('visor-a')).transform.includes('rotate(180deg)');
+      // One Esc only leaves full screen: a page-level Escape handler (an app's side panel) never sees it.
+      await page.evaluate(() => { window.__docEscape = 0; document.addEventListener('keydown', e => { if (e.key === 'Escape') window.__docEscape++; }); });
       await page.keyboard.press('Escape');
       checks.viewerFullscreenClosed = turnedInFull && fullScroll <= 0 && await page.waitForFunction(() => {
         const d = document.getElementById('visor-a-full'), el = document.getElementById('visor-a'), b = el.querySelector('[data-action="fullscreen"]');
         return !d.open && !!el.closest('#soportes') && document.activeElement === b && b.getAttribute('aria-label') === 'Pantalla completa' &&
           el.querySelector('.ryr-viewer__stage > img').style.transform.includes('rotate(180deg)');
       }, null, { timeout: 1500 }).then(() => true).catch(() => false);
+      checks.viewerEscapeContained = await page.evaluate(() => window.__docEscape === 0);
+      // A viewer that leaves the page drops its ResizeObserver and its full-screen <dialog>; put back and updated, it
+      // observes again (a short stage refits the photo).
+      await page.click('#visor-b [data-action="fullscreen"]');
+      await page.waitForTimeout(300);
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !document.getElementById('visor-b-full')?.open && !document.getElementById('visor-b').closest('dialog'), null, { timeout: 3000 }).catch(() => {});
+      checks.viewerReleased = await page.evaluate(async () => {
+        const wait = ms => new Promise(r => setTimeout(r, ms));
+        const el = document.getElementById('visor-b');
+        const built = !!document.getElementById('visor-b-full');
+        const marker = document.createComment('visor-b');
+        el.replaceWith(marker);
+        // The ResizeObserver reports the removal on a later frame (slower on the long 375 px page).
+        for (let i = 0; i < 40 && document.getElementById('visor-b-full'); i++) await wait(50);
+        const gone = !document.getElementById('visor-b-full');
+        marker.replaceWith(el);
+        window.Ryr.createAll(el);
+        await wait(100);
+        const im = () => el.querySelector('.ryr-viewer__stage > img')?.style.transform;
+        const before = im();
+        el.style.setProperty('--ryr-viewer-height', '60px');
+        for (let i = 0; i < 40 && im() === before; i++) await wait(50);
+        const refit = im() !== before;
+        el.style.removeProperty('--ryr-viewer-height');
+        return built && gone && refit && document.querySelectorAll('dialog.ryr-viewer-full').length === 1;
+      });
       checks.viewerEvents = await page.evaluate(() => window.__viewerEvents.some(([id, i]) => id === 'visor-b' && i === 1) &&
         window.__viewerEvents.filter(([id]) => id === 'visor-a').map(([, i]) => i).join().includes('1,2,1'));
 

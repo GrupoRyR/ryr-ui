@@ -299,7 +299,11 @@ select.ryr-input {
 .ryr-viewer__count { font-size: .8rem; color: var(--ryr-ink-2); font-variant-numeric: tabular-nums; }
 .ryr-viewer__stage { position: relative; overflow: hidden; height: var(--ryr-viewer-height, 380px); border-radius: var(--ryr-radius-s);
   background: color-mix(in oklab, var(--ryr-ink), transparent 92%); box-shadow: inset 0 0 0 1px var(--ryr-border);
-  touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+  touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+/* Whole-file scale: pan-y lets a vertical swipe scroll the sheet on phones while horizontal drags and two-finger
+   pinches still reach the script (pinch-zoom is left out on purpose: it would zoom the whole page). Zoomed in,
+   panned or fitted to the width (is-zoomed), every gesture belongs to the photo. */
+.ryr-viewer__stage.is-zoomed { touch-action: none; }
 .ryr-viewer__stage.is-dragging { cursor: grabbing; }
 .ryr-viewer__stage.is-dragging img { will-change: transform; }
 /* A PDF brings its own scrolling and zoom: no drag, normal touch. */

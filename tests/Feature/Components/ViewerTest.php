@@ -121,7 +121,7 @@ class ViewerTest extends TestCase
 
         $roots = $x->query('//div[@data-module="ryr-viewer"]');
         $this->assertSame(2, $roots->length);
-        $this->assertSame('false', $roots->item(0)->getAttribute('data-fullscreen'));
+        $this->assertFalse($roots->item(0)->hasAttribute('data-fullscreen'), 'the missing button is the switch');
         $this->assertFalse($roots->item(1)->hasAttribute('data-fullscreen'));
         $this->assertSame(1, $this->nodes($x, '//button[@data-action="fullscreen"]'));
 

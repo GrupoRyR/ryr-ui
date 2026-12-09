@@ -81,13 +81,17 @@ final class ViewerFiles
         return $value === '' ? null : $value;
     }
 
-    /** http, https or relative only; whitespace or control characters (which browsers strip from schemes) reject it. */
+    /**
+     * http, https or relative only, trimmed. Control characters (which browsers strip from schemes) reject it; a plain
+     * space in a file name («recibo de pago.jpg») is percent-encoded instead.
+     */
     private static function url(mixed $value): ?string
     {
         $value = self::text($value);
-        if ($value === null || preg_match('/[\x00-\x20\x7F]/', $value)) {
+        if ($value === null || preg_match('/[\x00-\x1F\x7F]/', $value)) {
             return null;
         }
+        $value = str_replace(' ', '%20', $value);
         $parts = parse_url($value);
         if ($parts === false) {
             return null;
