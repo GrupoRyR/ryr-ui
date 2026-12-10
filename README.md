@@ -8,10 +8,10 @@ Status: **2.0.0-beta.1**. See [CHANGELOG.md](CHANGELOG.md) and «What is missing
 
 ```json
 "repositories": [{ "type": "vcs", "url": "https://github.com/GrupoRyR/ryr-ui" }],
-"require": { "ryr/ui": "^2.0@beta" }
+"require": { "ryr/ui": "^2.1" }
 ```
 
-Access to the private repo uses a read-only fine-grained token with "contents" access, kept outside the code: `COMPOSER_AUTH` on Coolify, a git-ignored `auth.json` on cPanel. Never commit it.
+The repo is public (decided on 2026-12-10: it holds only components and brand styles), so Composer needs no token, `auth.json` or `COMPOSER_AUTH`. Never add secrets or client data to this repo.
 
 The service provider is auto-discovered. Apps need no Node for the package: `dist/` is committed.
 

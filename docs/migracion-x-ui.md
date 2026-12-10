@@ -4,7 +4,7 @@ Para el coordinador de Gestor de Cartera. Fuente: `estado/integracion/ryr-ui-par
 
 ## Antes de empezar
 
-1. Instala la beta: `"ryr/ui": "^2.0@beta"` con el repositorio VCS del README. La llave de lectura es una credencial nueva: necesita el sí del usuario.
+1. Instala el paquete: `"ryr/ui": "^2.1"` con el repositorio VCS del README. El repo es público: no necesita llave, `auth.json` ni `COMPOSER_AUTH`.
 2. En el layout: `@ryrHtmlAttributes('segurex', $tema)` en `<html>`, `@ryrStyles` en `<head>` y `@ryrScripts` antes de `</body>`. Cartera no usa Livewire: los módulos arrancan solos al cargar la página.
 3. Si Cartera sigue con Tailwind 4, importa el puente después de `tailwindcss`: `@import "../../vendor/ryr/ui/dist/tailwind-theme.css";` y cambia sus colores propios (`text-fg`, `bg-surface`, `text-brand-ink`…) por los del paquete (`text-ryr-ink`, `bg-ryr-backing`, `text-ryr-accent-ink`…).
 4. El paquete fija la letra base en 15 px en `<html>` (estándar 2.0). Las medidas de Tailwind en `rem` se encogen un 6 %: revisa márgenes y anchos después del cambio.
