@@ -1,6 +1,6 @@
 {
     "name": "ryr-ui-build",
-    "version": "2.0.0-beta.1",
+    "version": "2.1.0",
     "private": true,
     "description": "Build tooling of the ryr/ui Composer package. Apps never run it: dist/ is committed.",
     "license": "UNLICENSED",

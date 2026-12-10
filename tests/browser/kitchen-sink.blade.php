@@ -95,8 +95,12 @@
             <x-ryr::error-summary />
             <x-ryr::input name="proveedor" label="Proveedor" placeholder="Nombre o NIT" autocomplete="organization" enterkeyhint="next" />
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px">
-                <x-ryr::input name="monto" label="Monto en pesos" hint="Más de $ 20 M lo aprueba la gerente." inputmode="numeric" />
+                <x-ryr::money-input name="monto" label="Monto en pesos" hint="Más de $ 20 M lo aprueba la gerente." enterkeyhint="next" />
                 <x-ryr::input name="fecha" label="Fecha de pago" type="date" value="2026-12-11" />
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px">
+                <x-ryr::money-input name="abono" label="Abono a FV-10482" hint="Saldo abierto: $ 3.480.000." :max="3480000" :value="4000000" />
+                <x-ryr::money-input name="centavos" label="Valor con centavos" hint="Coma para los centavos." :decimals="2" :value="1215500.5" />
             </div>
             <x-ryr::input name="correo" label="Correo de aviso" type="email" value="tesoreria@segurex.com.co" />
             <x-ryr::select name="cc" label="Centro de costo" placeholder="Elige uno" :options="['bog' => 'Operaciones Bogotá', 'com' => 'Comercial', 'fun' => 'Planta Funza']" />
@@ -129,6 +133,31 @@
             @endforeach
         </x-ryr::table>
         <x-ryr::backing><x-ryr::pagination :paginator="$paginator" /></x-ryr::backing>
+    </x-ryr::panel>
+
+    <x-ryr::panel as="section" aria-labelledby="h-envio">
+        <div class="ryr-stack">
+            <h2 id="h-envio">Envío de cobro</h2>
+            <x-ryr::bulk-progress id="envio-vivo" :run="$envio" :per-minute="25" poll="fixtures/bulk-run-finished.json" :interval="2" retry="#reintentar" />
+        </div>
+    </x-ryr::panel>
+
+    <div id="envio-oculto-wrap" hidden>
+        <x-ryr::panel as="section" aria-labelledby="h-envio-oculto">
+            <div class="ryr-stack">
+                <h2 id="h-envio-oculto">Envío programado</h2>
+                <x-ryr::bulk-progress id="envio-oculto" :run="$programado" :per-minute="25" retry="#reintentar" />
+            </div>
+        </x-ryr::panel>
+    </div>
+
+    <x-ryr::panel as="section" aria-labelledby="h-soporte" id="soportes">
+        <div class="ryr-stack">
+            <h2 id="h-soporte">Soporte de pago #1041</h2>
+            <x-ryr::viewer id="visor-a" :files="$soporte" label="Archivos del soporte #1041" summary="Ferretería El Ejemplo S.A.S. · $ 7.599.750 · pagado el 4 dic 2026" />
+            <h3>Soporte #1036</h3>
+            <x-ryr::viewer id="visor-b" :files="$otro" label="Archivos del soporte #1036" summary="Ferretería El Ejemplo S.A.S. · $ 7.599.750 · pagado el 2 dic 2026" />
+        </div>
     </x-ryr::panel>
 
     <x-ryr::panel>

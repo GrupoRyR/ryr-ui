@@ -1,0 +1,83 @@
+# Minimal CI for ryr/ui, adapted from the offices hub template (plantillas/ci/laravel-ci.yml).
+# ryr/ui is a Composer package, not an app: no artisan, no database, no Pint. It runs the PHP suite
+# (Testbench), the build tests, checks that the committed dist/ and kitchen sink match the sources,
+# and runs the browser smoke (axe) in the runner's Chrome.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# A new commit on the same branch or pull request cancels the older, superseded run.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Tests, build and browser smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, fileinfo, zip
+          coverage: none
+
+      - name: Find the Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install JS dependencies
+        run: npm ci
+
+      - name: PHP tests
+        run: composer test
+
+      - name: JS tests
+        run: npm test
+
+      # dist/ and the kitchen sink are committed (apps install the package without Node), so a stale
+      # build or a kitchen sink that no longer matches the components fails here.
+      - name: Committed dist/ and kitchen sink are up to date
+        run: |
+          npm run build
+          composer kitchen-sink
+          git diff --exit-code --stat -- dist tests/browser/kitchen-sink.html
+          test -z "$(git ls-files --others --exclude-standard -- dist)"
+
+      # The smoke uses an installed browser channel; ubuntu-latest ships Google Chrome.
+      - name: Browser smoke (axe)
+        env:
+          RYR_BROWSER_CHANNEL: chrome
+        run: npm run test:browser
+
+      - name: Keep the smoke screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-smoke
+          path: tests/browser/output/
+          if-no-files-found: ignore
+          retention-days: 7

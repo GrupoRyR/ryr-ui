@@ -27,7 +27,7 @@ export function errorSummary(el) {
 export function submitButton(btn) {
   const form = btn.form;
   if (!form || form.hasAttribute('wire:submit') || [...form.attributes].some(a => a.name.startsWith('wire:submit'))) return null;
-  const label = btn.innerHTML;
+  const label = [...btn.childNodes];
   form.addEventListener('submit', e => {
     if (btn.getAttribute('aria-disabled') === 'true') { e.preventDefault(); return; }
     // Wait for other handlers: a client-side validation may cancel the submit.
@@ -36,15 +36,20 @@ export function submitButton(btn) {
       btn.style.minWidth = `${btn.offsetWidth}px`;
       btn.setAttribute('aria-disabled', 'true');
       btn.classList.add('is-loading');
-      btn.innerHTML = `<span class="ryr-spin" aria-hidden="true"></span>${btn.dataset.loadingText || 'Enviando…'}`;
-      announce(btn.dataset.loadingText || 'Enviando…');
+      // The text goes in as a text node: innerHTML would parse the attribute Blade escaped as markup again.
+      const text = btn.dataset.loadingText || 'Enviando…';
+      const spin = btn.ownerDocument.createElement('span');
+      spin.className = 'ryr-spin';
+      spin.setAttribute('aria-hidden', 'true');
+      btn.replaceChildren(spin, text);
+      announce(text);
     });
   });
   btn.addEventListener('click', e => { if (btn.getAttribute('aria-disabled') === 'true') e.preventDefault(); });
   // Back/forward cache: the restored page must not keep the spinner.
   addEventListener('pageshow', e => {
     if (!e.persisted) return;
-    btn.innerHTML = label;
+    btn.replaceChildren(...label);
     btn.removeAttribute('aria-disabled');
     btn.classList.remove('is-loading');
     btn.style.minWidth = '';

@@ -5,3 +5,7 @@
 *.avif binary
 # Built files are served byte for byte and hashed in dist/manifest.json: never touch their line endings.
 /dist/** -text
+
+# Planning notes stay out of the Composer archive.
+/odd export-ignore
+/.github export-ignore

@@ -11,7 +11,7 @@ use RuntimeException;
  */
 class AssetManager
 {
-    public const VERSION = '2.0.0-beta.1';
+    public const VERSION = '2.1.0';
 
     public const BRANDS = ['segurex', 'derivados', 'neutral'];
 
