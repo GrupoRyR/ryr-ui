@@ -8,3 +8,4 @@
 
 # Planning notes stay out of the Composer archive.
 /odd export-ignore
+/.github export-ignore
