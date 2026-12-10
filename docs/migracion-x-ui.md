@@ -31,8 +31,9 @@ Para el coordinador de Gestor de Cartera. Fuente: `estado/integracion/ryr-ui-par
 | `<x-ui.textarea>` | `<x-ryr::textarea>` | |
 | `<x-ui.table>` | `<x-ryr::table caption>` + `table.column`, `table.row`, `table.cell` | Pasa a tarjetas bajo 600 px de su propio ancho |
 | `<x-ui.icon name>` | `<x-ryr::icon name>` | Revisa los nombres: el paquete tiene el set de la galería |
-| `<x-ui.money>`, `<x-ui.money-input>` | Sin equivalente todavía | Componentes nuevos (`money`, `money-input`) por ticket `request` a `buzon/integracion/`; mientras tanto, el de Cartera con variables del paquete y `TODO(ryr-ui)` |
-| `<x-ui.stat>` | Sin equivalente en la beta | `kpi` está en el estándar; llega con un ticket |
+| `<x-ui.money-input>` | `<x-ryr::money-input>` (2.1) | Envía `value` con 2 decimales o menos: con 3 («100.000») se lee como miles |
+| `<x-ui.money>` | Sin equivalente en 2.1 | El monto de solo lectura llega con un ticket `request` a `buzon/integracion/`; mientras tanto, el de Cartera con variables del paquete y `TODO(ryr-ui)` |
+| `<x-ui.stat>` | Sin equivalente en 2.1 | `kpi` está en el estándar; llega con un ticket |
 | `<x-ui.tabs>` | `<x-ryr::segmented mode="nav">` | Si son pestañas de contenido de la misma página, pide el componente |
 
 ## Al terminar

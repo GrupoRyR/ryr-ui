@@ -2,7 +2,7 @@
 
 Shared UI package for the Laravel 13 apps of Grupo RYR (Segurex and SDC): Blade components, CSS and JS that implement the `marca-ryr` 2.0 standard (look B «Líquido» with the frame, approved on 2026-12-04). Every app installs it so all of them look and behave the same. It works with or without Livewire, and with Alpine.
 
-Status: **2.0.0-beta.1**. See [CHANGELOG.md](CHANGELOG.md) and «What is missing for 2.0.0» below.
+Status: **2.1.0**. See [CHANGELOG.md](CHANGELOG.md) and «Not in the package yet» below.
 
 ## Install
 
@@ -179,7 +179,7 @@ Each app pins `^2.x` and commits its `composer.lock`. A new version reaches an a
 - Apps do not hard-code brand colours; they use the CSS variables.
 - The package version is printed on `<html data-ryr-ui="x.y.z">`, so drift is visible.
 
-## What is missing for 2.0.0
+## Not in the package yet
 
 Sheet and side panel, company switch, sign-in with the background carousel, the page for third parties, mail components, the bulk action bar, the command palette, Lighthouse CI, Playwright screenshot baselines per component, the full 12-step colour scales, and the through-glass contrast measurement of the components the gallery did not measure (see CHANGELOG).
 
