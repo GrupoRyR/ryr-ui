@@ -4,6 +4,10 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [2.1.0]
+
+Three components Gestor de Cartera asked for in ticket `20261209-gestor-cartera-004` (offices hub), from the gallery designs the user approved on 2026-12-09 (screen «Cartera»).
+
 ### Added
 - `<x-ryr::money-input>`: Colombian peso field for Gestor de Cartera (gallery «Campo de pesos», approved 2026-12-09). Thousands «.» while typing, decimal «,», `decimals` 0 to 2 (default 0, a typed comma is then ignored wherever it is typed; with decimals a second separator is refused), a server `value` with a longer fraction rounded half up to the field's decimals, pasted «1.215.500», «1215500» or Excel/SAP «1234567.50» read in their notation, caret kept after the same digit, «$» `prefix` outside the editable text. Without JS the visible input carries the `name`; with JS the plain number travels in a hidden input. A minus sign, typed, pasted or dropped, is refused with a message. `max` (and `max-message`, a formatted «7.599.750» read in its notation) shows a `warn` notice with icon next to the field that never blocks the submit; `data-max` may change at runtime; the observer and the `pageshow` listener are released once the field leaves the page. Errors follow `<x-ryr::input>`.
 - `resources/js/money.js`: pure helpers `cleanMoney`, `formatTyped`, `formatClean`, `normalizePasted`, `pasteText` (with node tests) behind the `ryr-money-input` module.
@@ -13,6 +17,12 @@ All notable changes to this package are documented here. The format follows [Kee
 - `<x-ryr::viewer>`: payment support viewer for Gestor de Cartera (gallery «Visor de soporte», approved 2026-12-09). Previous and next file with the name and «1 de 3», announced politely; photos with zoom, «Ver completo», fit to width and rotate 90° from buttons, Ctrl + wheel, pinch and drag, double click to zoom or go back, each file keeping its rotation and zoom; PDFs inline in `<object>` with a download fallback; «Descargar original»; «Pantalla completa» in a native modal `<dialog>` that receives the same node, so zoom and rotation persist and Esc returns focus to the button; that Esc stops at the dialog and never reaches the page's own Esc handlers. On phones a vertical swipe scrolls the sheet while the photo is at the whole-file scale (`touch-action: pan-y`); zoomed in, panned or fitted to the width the photo takes every gesture. A viewer that leaves the page releases its ResizeObserver and its full-screen `<dialog>`. Keys only with focus inside (← → + − 0 W R, Shift + arrows). Files load once the viewer is shown, neighbours preload when idle, and only `transform` changes. Without JS the first file shows and every file has a link. `el.ryrViewer.go(i)`, `Ryr.instance(el, 'viewer')` and the `ryr-viewer-change` event (`{ index, name }`). Two viewers on one page stay independent.
 - `Ryr\Ui\Support\ViewerFiles`: normalises the viewer files (type from the extension, defaults, entries without an `http(s)` or relative URL left out, control characters rejected, plain spaces percent-encoded). `resources/js/viewer-math.js`: the fit, zoom, pan and rotation geometry, with node tests.
 - Icons `zoom-in`, `zoom-out`, `fit`, `fit-width`, `expand`, `collapse` and `download` from the gallery.
+
+### Known gaps
+- Not verified on a real touch device: a vertical swipe scrolling the sheet over the viewer photo, and a two-finger pinch under `touch-action: pan-y`.
+- Not tested in Safari, Firefox or Android Chrome (which shows no inline PDF, so the download fallback appears), nor with real screen readers (NVDA, VoiceOver).
+- Not exercised in a real Livewire app (`wire:poll`, morphs); Gestor de Cartera has no Livewire.
+- Contrast of the new pieces through the real glass is covered by the gallery's sixth measurement round, not re-measured on the package.
 
 ## [2.0.0-beta.1]
 

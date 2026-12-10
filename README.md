@@ -43,7 +43,7 @@ The service provider is auto-discovered. Apps need no Node for the package: `dis
 |---|---|
 | `@ryrStyles` | `<link rel="stylesheet" href="/ryr-ui/ryr.css?id=<hash>" data-navigate-track>` plus a tiny inline script that restores the «Transparencia» choice before the first paint |
 | `@ryrScripts` | `<script src="/ryr-ui/ryr.js?id=<hash>" defer data-navigate-once>` |
-| `@ryrHtmlAttributes($brand, $theme)` | `data-brand="segurex\|derivados\|neutral" data-theme="light\|dark" data-ryr-ui="2.0.0-beta.1"` |
+| `@ryrHtmlAttributes($brand, $theme)` | `data-brand="segurex\|derivados\|neutral" data-theme="light\|dark" data-ryr-ui="2.1.0"` |
 
 - CSP: both tags take a nonce: `@ryrStyles(['nonce' => $nonce])`. Without it they use `Vite::cspNonce()` when the app set one.
 - `$brand` accepts `segurex`, `derivados`, `neutral` (aliases `sgx`, `sdc`, `one`); anything else is `neutral`. Without `$theme` the page follows the operating system (`prefers-color-scheme`).

@@ -38,5 +38,5 @@ Para el coordinador de Gestor de Cartera. Fuente: `estado/integracion/ryr-ui-par
 ## Al terminar
 
 - No debe quedar ningún `x-ui.*` que tenga equivalente, ni colores de marca escritos a mano en el CSS de Cartera.
-- `<html data-ryr-ui="2.0.0-beta.1">` visible en cada página.
+- `<html data-ryr-ui="2.1.0">` visible en cada página.
 - Revisa cada pantalla con la lista de `marca-ryr` `verificacion.md` §4: 375 px sin scroll horizontal, los dos temas, teclado, resumen de errores y «Error: » en el título.
