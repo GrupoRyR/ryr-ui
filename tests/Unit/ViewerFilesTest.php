@@ -68,6 +68,55 @@ class ViewerFilesTest extends TestCase
         $this->assertSame('https://r2.example.test/ok.jpg', $files[0]['download'], 'an unsafe download URL falls back to the view URL');
     }
 
+    public function test_scheme_like_and_protocol_relative_urls_are_left_out(): void
+    {
+        $unsafe = [
+            // parse_url() reads these as host «javascript», port 1 and path /alert(1), with no scheme.
+            'javascript:1/alert(1)',
+            'JAVASCRIPT:1/alert(1)',
+            'vbscript:1/x',
+            // A colon in the first segment is a scheme for the browser, whatever parse_url() says.
+            'javascript:1?x',
+            'javascript:1#x',
+            'javascript%20:alert(1)',
+            'mailto:a@b.test',
+            'http:relative.jpg',
+            'https:/one-slash.jpg',
+            // Protocol-relative: another host.
+            '//otro-host.test/a.jpg',
+            '/\\otro-host.test/a.jpg',
+            '\\\\otro-host.test/a.jpg',
+            '\\/otro-host.test/a.jpg',
+            'https:///no-host.jpg',
+            'https://\\otro-host.test/a.jpg',
+        ];
+
+        foreach ($unsafe as $url) {
+            $this->assertSame([], ViewerFiles::from([['url' => $url]]), "{$url} must be left out");
+            $this->assertSame('https://r2.example.test/ok.jpg', ViewerFiles::from([['url' => 'https://r2.example.test/ok.jpg', 'download' => $url]])[0]['download'], "{$url} must not be the download URL");
+        }
+    }
+
+    public function test_http_https_root_relative_and_path_relative_urls_are_kept(): void
+    {
+        $safe = [
+            'https://r2.example.test/a.jpg',
+            'HTTP://r2.example.test/a.jpg',
+            '/storage/a.jpg',
+            '/storage/a:b.jpg',
+            '/a:b/c.jpg',
+            'fixtures/viewer/a.png',
+            'a.jpg?v=1:2',
+            'a.jpg#p:3',
+            './a.jpg',
+            '../a.jpg',
+        ];
+
+        foreach ($safe as $url) {
+            $this->assertSame($url, ViewerFiles::from([['url' => $url]])[0]['url'] ?? null, "{$url} must be kept");
+        }
+    }
+
     public function test_a_plain_space_in_the_url_is_encoded_and_only_control_characters_reject_it(): void
     {
         $files = ViewerFiles::from([
@@ -82,8 +131,7 @@ b.jpg"],
         $this->assertSame('/storage/soportes/recibo%20de%20pago.jpg', $files[0]['url']);
         $this->assertSame('recibo de pago.jpg', $files[0]['name']);
         $this->assertSame(['https://r2.example.test/a%20b.pdf', 'https://r2.example.test/a%20b.pdf?dl=1', 'pdf'], [$files[1]['url'], $files[1]['download'], $files[1]['type']]);
-        $this->assertSame('javascript%20:alert(1)', $files[2]['url'] ?? null, 'a space before the colon makes it a relative path, never a scheme');
-        $this->assertCount(3, $files, 'newline and DEL reject the entry');
+        $this->assertCount(2, $files, 'newline and DEL reject the entry, and a colon in the first segment too');
     }
 
     public function test_it_accepts_collections_models_and_plain_objects(): void
