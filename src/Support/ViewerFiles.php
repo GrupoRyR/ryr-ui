@@ -82,8 +82,12 @@ final class ViewerFiles
     }
 
     /**
-     * http, https or relative only, trimmed. Control characters (which browsers strip from schemes) reject it; a plain
-     * space in a file name («recibo de pago.jpg») is percent-encoded instead.
+     * http(s) with a host, or a relative path on the same host, trimmed. Control characters (which browsers strip from
+     * schemes) reject it; a plain space in a file name («recibo de pago.jpg») is percent-encoded instead.
+     *
+     * Checked the way the browser reads the href, not with parse_url(): parse_url('javascript:1/alert(1)') sees a
+     * host and a port and no scheme. A colon in the first path segment is a scheme for the browser, and a leading
+     * pair of slashes or backslashes (which browsers treat alike) points to another host.
      */
     private static function url(mixed $value): ?string
     {
@@ -92,12 +96,18 @@ final class ViewerFiles
             return null;
         }
         $value = str_replace(' ', '%20', $value);
-        $parts = parse_url($value);
-        if ($parts === false) {
+
+        if (preg_match('#^https?://[^/\\\\]#i', $value)) {
+            return $value;
+        }
+        if (preg_match('#^[/\\\\]{2}#', $value) || str_starts_with($value, '\\')) {
             return null;
         }
-        $scheme = strtolower($parts['scheme'] ?? '');
 
-        return $scheme === '' || $scheme === 'http' || $scheme === 'https' ? $value : null;
+        if (str_starts_with($value, '/')) {
+            return $value;
+        }
+
+        return str_contains(preg_split('#[/?\#]#', $value, 2)[0], ':') ? null : $value;
     }
 }
