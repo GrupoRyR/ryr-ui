@@ -102,7 +102,7 @@
                 <x-ryr::money-input name="abono" label="Abono a FV-10482" hint="Saldo abierto: $ 3.480.000." :max="3480000" :value="4000000" />
                 <x-ryr::money-input name="centavos" label="Valor con centavos" hint="Coma para los centavos." :decimals="2" :value="1215500.5" />
             </div>
-            <x-ryr::input name="correo" label="Correo de aviso" type="email" value="tesoreria@segurex.com.co" />
+            <x-ryr::input name="correo" label="Correo de aviso" type="email" value="tesoreria@example.com" />
             <x-ryr::select name="cc" label="Centro de costo" placeholder="Elige uno" :options="['bog' => 'Operaciones Bogotá', 'com' => 'Comercial', 'fun' => 'Planta Funza']" />
             <x-ryr::upload name="soportes[]" label="Soporte" />
             <x-ryr::textarea name="obs" label="Observaciones" hint="Opcional" />
