@@ -1,0 +1,173 @@
+{
+  "frame": {
+    "$description": "Panel and dialog frame: the only glass of a component, no text on it, never the company colour.",
+    "bg": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          1,
+          1
+        ],
+        "alpha": 0.16
+      }
+    },
+    "filter": {
+      "$value": "blur(6px) saturate(150%) brightness(1.04)",
+      "$extensions": {
+        "com.gruporyr.css": {
+          "raw": true
+        }
+      }
+    },
+    "filter-touch": {
+      "$value": "blur(4px) saturate(150%) brightness(1.04)",
+      "$extensions": {
+        "com.gruporyr.css": {
+          "raw": true
+        }
+      }
+    }
+  },
+  "ctrl": {
+    "$description": "Floating controls: top bar, tab bar, toasts.",
+    "bg": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          1,
+          1
+        ],
+        "alpha": 0.52
+      }
+    },
+    "filter": {
+      "$value": "blur(3px) saturate(185%) brightness(1.08)",
+      "$extensions": {
+        "com.gruporyr.css": {
+          "raw": true
+        }
+      }
+    },
+    "filter-touch": {
+      "$value": "blur(2px) saturate(185%) brightness(1.08)",
+      "$extensions": {
+        "com.gruporyr.css": {
+          "raw": true
+        }
+      }
+    },
+    "edge": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              1,
+              1,
+              1
+            ],
+            "alpha": 0.85
+          },
+          "offsetX": {
+            "value": 1.5,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 1.5,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 0,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -0.5,
+            "unit": "px"
+          },
+          "inset": true
+        },
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              1,
+              1,
+              1
+            ],
+            "alpha": 0.45
+          },
+          "offsetX": {
+            "value": -1,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": -1,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 0,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -0.5,
+            "unit": "px"
+          },
+          "inset": true
+        },
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              1,
+              1,
+              1
+            ],
+            "alpha": 0.28
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 0,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 14,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          },
+          "inset": true
+        }
+      ],
+      "$description": "Static specular rim, also the frame rim"
+    },
+    "ink-2": {
+      "$type": "color",
+      "$value": "{color.gray.800}",
+      "$description": "Muted labels on floating glass"
+    }
+  },
+  "glow": {
+    "color": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          1,
+          1
+        ],
+        "alpha": 0.34
+      }
+    }
+  }
+}

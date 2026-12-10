@@ -1,0 +1,118 @@
+{
+  "button": {
+    "primary": {
+      "bg": {
+        "$value": "linear-gradient(180deg, {btn}, color-mix(in oklab, {btn}, black 14%))",
+        "$description": "Darkens downwards only",
+        "$extensions": {
+          "com.gruporyr.css": {
+            "raw": true
+          }
+        }
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{btn-fg}"
+      },
+      "edge": {
+        "$type": "shadow",
+        "$value": [
+          {
+            "color": {
+              "colorSpace": "srgb",
+              "components": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 0.45
+            },
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 1,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 0,
+              "unit": "px"
+            },
+            "spread": {
+              "value": 0,
+              "unit": "px"
+            },
+            "inset": true
+          },
+          {
+            "color": {
+              "colorSpace": "srgb",
+              "components": [
+                0,
+                0,
+                0
+              ],
+              "alpha": 0.18
+            },
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": -1,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 0,
+              "unit": "px"
+            },
+            "spread": {
+              "value": 0,
+              "unit": "px"
+            },
+            "inset": true
+          }
+        ]
+      },
+      "halo": {
+        "$value": "0 4px 14px color-mix(in oklab, {btn}, transparent 70%)",
+        "$extensions": {
+          "com.gruporyr.css": {
+            "raw": true
+          }
+        }
+      },
+      "halo-hover": {
+        "$value": "0 6px 22px color-mix(in oklab, {btn}, transparent 55%)",
+        "$extensions": {
+          "com.gruporyr.css": {
+            "raw": true
+          }
+        }
+      }
+    }
+  },
+  "selected": {
+    "bg": {
+      "$value": "{button.primary.bg}",
+      "$extensions": {
+        "com.gruporyr.css": {
+          "raw": true
+        }
+      }
+    },
+    "fg": {
+      "$type": "color",
+      "$value": "{button.primary.fg}"
+    },
+    "halo": {
+      "$value": "0 3px 10px color-mix(in oklab, {btn}, transparent 65%)",
+      "$extensions": {
+        "com.gruporyr.css": {
+          "raw": true
+        }
+      }
+    }
+  }
+}

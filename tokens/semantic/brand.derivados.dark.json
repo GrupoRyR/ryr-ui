@@ -1,0 +1,159 @@
+{
+  "$description": "SDC dark navy scene (user, 2026-12-04): veil, backing and surfaces take the blue; the accent does not.",
+  "accent-ink": {
+    "$type": "color",
+    "$value": "{color.derivados.11-dark}"
+  },
+  "accent-tint": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.3686,
+        0.6039,
+        0.8157
+      ],
+      "alpha": 0.16
+    }
+  },
+  "veil": {
+    "$value": "linear-gradient(180deg, rgb(4 18 38 / .70), rgb(6 24 50 / .86))",
+    "$extensions": {
+      "com.gruporyr.css": {
+        "raw": true
+      }
+    }
+  },
+  "matte": {
+    "$value": "none",
+    "$extensions": {
+      "com.gruporyr.css": {
+        "raw": true
+      }
+    }
+  },
+  "grain": {
+    "$value": "none",
+    "$extensions": {
+      "com.gruporyr.css": {
+        "raw": true
+      }
+    }
+  },
+  "photo-filter": {
+    "$value": "none",
+    "$extensions": {
+      "com.gruporyr.css": {
+        "raw": true
+      }
+    }
+  },
+  "backing": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.0471,
+        0.1176,
+        0.2196
+      ],
+      "alpha": 0.9
+    }
+  },
+  "backing-edge": {
+    "$type": "shadow",
+    "$value": [
+      {
+        "color": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6275,
+            0.7843,
+            0.9412
+          ],
+          "alpha": 0.14
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 1,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        },
+        "inset": true
+      },
+      {
+        "color": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.25
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 1,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 2,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    ]
+  },
+  "surface": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.0471,
+        0.1176,
+        0.2196
+      ],
+      "alpha": 0.76
+    }
+  },
+  "border": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.6275,
+        0.7843,
+        0.9412
+      ],
+      "alpha": 0.14
+    }
+  },
+  "field-bg": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.0392,
+        0.102,
+        0.1882
+      ],
+      "alpha": 0.86
+    }
+  }
+}

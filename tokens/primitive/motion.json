@@ -1,0 +1,125 @@
+{
+  "duration": {
+    "quick": {
+      "$type": "duration",
+      "$value": {
+        "value": 120,
+        "unit": "ms"
+      },
+      "$description": "Hover, colour answers, tooltips"
+    },
+    "toggle": {
+      "$type": "duration",
+      "$value": {
+        "value": 150,
+        "unit": "ms"
+      },
+      "$description": "Switches, checkboxes"
+    },
+    "base": {
+      "$type": "duration",
+      "$value": {
+        "value": 240,
+        "unit": "ms"
+      },
+      "$description": "Opacity of dialogs, menus, toasts"
+    },
+    "open": {
+      "$type": "duration",
+      "$value": {
+        "value": 300,
+        "unit": "ms"
+      },
+      "$description": "Dialog scale, segmented indicator"
+    },
+    "sheet": {
+      "$type": "duration",
+      "$value": {
+        "value": 280,
+        "unit": "ms"
+      },
+      "$description": "Bottom sheet, side panel"
+    },
+    "page": {
+      "$type": "duration",
+      "$value": {
+        "value": 300,
+        "unit": "ms"
+      },
+      "$description": "Screen change"
+    },
+    "fade": {
+      "$type": "duration",
+      "$value": {
+        "value": 150,
+        "unit": "ms"
+      },
+      "$description": "The only motion under reduced motion"
+    },
+    "press-in": {
+      "$type": "duration",
+      "$value": {
+        "value": 80,
+        "unit": "ms"
+      },
+      "$description": "Button compression in"
+    },
+    "press-out": {
+      "$type": "duration",
+      "$value": {
+        "value": 150,
+        "unit": "ms"
+      },
+      "$description": "Button compression out"
+    },
+    "glow": {
+      "$type": "duration",
+      "$value": {
+        "value": 300,
+        "unit": "ms"
+      },
+      "$description": "Touch-point glow"
+    }
+  },
+  "ease": {
+    "std": {
+      "$type": "cubicBezier",
+      "$value": [
+        0.2,
+        0,
+        0,
+        1
+      ],
+      "$description": "Material standard"
+    },
+    "out": {
+      "$type": "cubicBezier",
+      "$value": [
+        0.05,
+        0.7,
+        0.1,
+        1
+      ],
+      "$description": "Material emphasized decelerate"
+    },
+    "in-out": {
+      "$type": "cubicBezier",
+      "$value": [
+        0.3,
+        0,
+        0.8,
+        0.15
+      ],
+      "$description": "Material emphasized accelerate"
+    },
+    "spring": {
+      "$value": "linear(0, .009, .035 2.1%, .141, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, .991, .977 51%, .974 53.8%, .975 57.1%, .997 69.8%, 1.003 76.9%, 1)",
+      "$description": "Small pieces only. CSS linear() has no DTCG type.",
+      "$extensions": {
+        "com.gruporyr.css": {
+          "raw": true
+        }
+      }
+    }
+  }
+}

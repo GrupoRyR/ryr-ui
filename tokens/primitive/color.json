@@ -1,0 +1,500 @@
+{
+  "color": {
+    "$description": "Raw colours. Brand anchors are the measured gallery values (tokens.md §2); the full 12-step scales are pending.",
+    "segurex": {
+      "3": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9882,
+            0.9294,
+            0.8941
+          ],
+          "alpha": 1,
+          "hex": "#FCEDE4"
+        },
+        "$description": "Tint, light"
+      },
+      "9": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.949,
+            0.3961,
+            0.1333
+          ],
+          "alpha": 1,
+          "hex": "#F26522"
+        },
+        "$description": "Brand identity. Never carries white text (3:1)."
+      },
+      "11": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5804,
+            0.2431,
+            0.0824
+          ],
+          "alpha": 1,
+          "hex": "#943E15"
+        },
+        "$description": "Text, light"
+      },
+      "9-solid": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7765,
+            0.3255,
+            0.1098
+          ],
+          "alpha": 1,
+          "hex": "#C6531C"
+        },
+        "$description": "Solid fill under white text: 4.51:1, zero margin, never over glass."
+      },
+      "11-dark": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9647,
+            0.5412,
+            0.3333
+          ],
+          "alpha": 1,
+          "hex": "#F68A55"
+        },
+        "$description": "Text, dark"
+      }
+    },
+    "derivados": {
+      "3": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.898,
+            0.9333,
+            0.9686
+          ],
+          "alpha": 1,
+          "hex": "#E5EEF7"
+        },
+        "$description": "Tint, light"
+      },
+      "9": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0431,
+            0.3725,
+            0.6471
+          ],
+          "alpha": 1,
+          "hex": "#0B5FA5"
+        },
+        "$description": "Brand identity. Never text, line or icon on dark."
+      },
+      "11": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0275,
+            0.2314,
+            0.4
+          ],
+          "alpha": 1,
+          "hex": "#073B66"
+        },
+        "$description": "Text, light"
+      },
+      "9-solid": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0431,
+            0.3725,
+            0.6471
+          ],
+          "alpha": 1,
+          "hex": "#0B5FA5"
+        },
+        "$description": "Solid fill under white text: 6.57:1"
+      },
+      "11-dark": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.498,
+            0.698,
+            0.8784
+          ],
+          "alpha": 1,
+          "hex": "#7FB2E0"
+        },
+        "$description": "Text, dark"
+      }
+    },
+    "neutral": {
+      "3": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9255,
+            0.9255,
+            0.9098
+          ],
+          "alpha": 1,
+          "hex": "#ECECE8"
+        },
+        "$description": "Tint, light"
+      },
+      "9": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3686,
+            0.3804,
+            0.4078
+          ],
+          "alpha": 1,
+          "hex": "#5E6168"
+        },
+        "$description": "Identity (One)"
+      },
+      "11": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0902,
+            0.098,
+            0.1098
+          ],
+          "alpha": 1,
+          "hex": "#17191C"
+        },
+        "$description": "Text, light"
+      },
+      "9-solid": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0902,
+            0.098,
+            0.1098
+          ],
+          "alpha": 1,
+          "hex": "#17191C"
+        },
+        "$description": "Solid fill under white text"
+      },
+      "11-dark": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.949,
+            0.949,
+            0.9373
+          ],
+          "alpha": 1,
+          "hex": "#F2F2EF"
+        },
+        "$description": "Text, dark"
+      }
+    },
+    "gray": {
+      "50": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.949,
+            0.949,
+            0.9373
+          ],
+          "alpha": 1,
+          "hex": "#F2F2EF"
+        }
+      },
+      "200": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8392,
+            0.8471,
+            0.8627
+          ],
+          "alpha": 1,
+          "hex": "#D6D8DC"
+        },
+        "$description": "Muted label on floating glass, dark (measured 4.90-6.58:1)"
+      },
+      "300": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7882,
+            0.7961,
+            0.8157
+          ],
+          "alpha": 1,
+          "hex": "#C9CBD0"
+        }
+      },
+      "400": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6392,
+            0.651,
+            0.6784
+          ],
+          "alpha": 1,
+          "hex": "#A3A6AD"
+        }
+      },
+      "600": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3686,
+            0.3804,
+            0.4078
+          ],
+          "alpha": 1,
+          "hex": "#5E6168"
+        }
+      },
+      "700": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.2706,
+            0.2824,
+            0.3059
+          ],
+          "alpha": 1,
+          "hex": "#45484E"
+        }
+      },
+      "800": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1882,
+            0.1961,
+            0.2157
+          ],
+          "alpha": 1,
+          "hex": "#303237"
+        },
+        "$description": "Muted label on floating glass, light (measured 4.78-5.77:1)"
+      },
+      "1000": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0902,
+            0.098,
+            0.1098
+          ],
+          "alpha": 1,
+          "hex": "#17191C"
+        }
+      }
+    },
+    "white": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          1,
+          1
+        ],
+        "alpha": 1,
+        "hex": "#FFFFFF"
+      }
+    },
+    "green": {
+      "300": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3569,
+            0.7686,
+            0.5412
+          ],
+          "alpha": 1,
+          "hex": "#5BC48A"
+        }
+      },
+      "700": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0941,
+            0.3843,
+            0.2157
+          ],
+          "alpha": 1,
+          "hex": "#186237"
+        },
+        "$description": "ok, light (was #1E7B45, 3.73:1)"
+      },
+      "800": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0706,
+            0.2902,
+            0.1608
+          ],
+          "alpha": 1,
+          "hex": "#124A29"
+        },
+        "$description": "Toast icon, neutral light (was 1.63:1)"
+      }
+    },
+    "amber": {
+      "300": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8784,
+            0.6902,
+            0.2902
+          ],
+          "alpha": 1,
+          "hex": "#E0B04A"
+        }
+      },
+      "700": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4863,
+            0.3176,
+            0
+          ],
+          "alpha": 1,
+          "hex": "#7C5100"
+        },
+        "$description": "warn, light (was #8A5A00, 4.24:1)"
+      }
+    },
+    "red": {
+      "300": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.949,
+            0.5294,
+            0.498
+          ],
+          "alpha": 1,
+          "hex": "#F2877F"
+        }
+      },
+      "700": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.702,
+            0.149,
+            0.1176
+          ],
+          "alpha": 1,
+          "hex": "#B3261E"
+        }
+      }
+    },
+    "canvas": {
+      "light": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4784,
+            0.4784,
+            0.4706
+          ],
+          "alpha": 1,
+          "hex": "#7A7A78"
+        },
+        "$description": "Solid colour under the photo, light"
+      },
+      "dark": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1647,
+            0.1686,
+            0.1843
+          ],
+          "alpha": 1,
+          "hex": "#2A2B2F"
+        },
+        "$description": "Solid colour under the photo, dark"
+      }
+    },
+    "surface": {
+      "light": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9647,
+            0.9647,
+            0.9569
+          ],
+          "alpha": 1
+        },
+        "$description": "Reduced transparency, light"
+      },
+      "dark": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1176,
+            0.1216,
+            0.1373
+          ],
+          "alpha": 1
+        },
+        "$description": "Reduced transparency, dark"
+      }
+    }
+  }
+}

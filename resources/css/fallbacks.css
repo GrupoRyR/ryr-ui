@@ -1,0 +1,67 @@
+/* =====================================================================
+   Motion, reduced motion, transparency, contrast, forced colours and print.
+   Last in the bundle: these rules win by source order. Source: gallery §2, §6, §8
+   and marca-ryr vidrio.md §9-§10. Never animate blur.
+   ===================================================================== */
+
+/* ---------- reduced motion (OS or the app's data-motion="reducido"): only 150 ms cross-fades ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root { --ryr-duration-quick: 1ms; --ryr-duration-toggle: 1ms; --ryr-duration-base: var(--ryr-duration-fade); --ryr-duration-open: 1ms; --ryr-duration-sheet: 1ms; --ryr-duration-page: 1ms; }
+  .ryr-btn:active:not(:disabled) { scale: none !important; filter: brightness(.92); }
+  .ryr-seg__ind.is-moving, .ryr-spin, .ryr-ctrl.is-touched::after { animation: none !important; }
+  .ryr-switch:active .ryr-switch__knob { scale: none; }
+  .ryr-dialog, .ryr-dialog[open] { scale: 1; translate: 0 0; }
+  @starting-style { .ryr-dialog[open] { scale: 1; translate: 0 0; } }
+  .ryr-toast.is-leaving { translate: 0 0; }
+  @starting-style { .ryr-toast { translate: 0 0; } }
+}
+:root[data-motion='reducido'] { --ryr-duration-quick: 1ms; --ryr-duration-toggle: 1ms; --ryr-duration-base: var(--ryr-duration-fade); --ryr-duration-open: 1ms; --ryr-duration-sheet: 1ms; --ryr-duration-page: 1ms; }
+:root[data-motion='reducido'] .ryr-btn:active:not(:disabled) { scale: none; filter: brightness(.92); }
+:root[data-motion='reducido'] :is(.ryr-seg__ind.is-moving, .ryr-spin, .ryr-ctrl.is-touched::after) { animation: none !important; }
+:root[data-motion='reducido'] :is(.ryr-dialog, .ryr-dialog[open]) { scale: 1; translate: 0 0; }
+
+/* ---------- no backdrop-filter support: near-solid surfaces ---------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .ryr-panel, .ryr-dialog, .ryr-ctrl { background: var(--ryr-surface-fallback); }
+}
+
+/* ---------- «Transparencia» off (data-transparencia="reducida") and prefers-reduced-transparency ----------
+   prefers-reduced-transparency exists only in Chromium, so every app also has its own switch.
+   The frame turns solid like the inside and keeps a line, so the shape survives. */
+:root[data-transparencia='reducida'] :is(.ryr-panel, .ryr-dialog) {
+  background: var(--ryr-surface-solid); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 0 0 1px var(--ryr-border);
+}
+:root[data-transparencia='reducida'] .ryr-ctrl { background: var(--ryr-surface-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-transparencia='reducida'] .ryr-dialog .ryr-ctrl { background: color-mix(in oklab, var(--ryr-ink), transparent 92%); }
+@media (prefers-reduced-transparency: reduce) {
+  :is(.ryr-panel, .ryr-dialog) { background: var(--ryr-surface-solid); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 0 0 1px var(--ryr-border); }
+  .ryr-ctrl { background: var(--ryr-surface-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .ryr-dialog .ryr-ctrl { background: color-mix(in oklab, var(--ryr-ink), transparent 92%); }
+}
+
+/* ---------- more contrast: 2 px ink edges ---------- */
+@media (prefers-contrast: more) {
+  .ryr-panel, .ryr-ctrl, .ryr-dialog { box-shadow: inset 0 0 0 2px var(--ryr-ink); }
+  .ryr-input, .ryr-upload__zone { border-color: var(--ryr-ink); }
+  .ryr-chip { box-shadow: inset 0 0 0 1.5px var(--ryr-ink); }
+}
+
+/* ---------- forced colours (Windows High Contrast) ---------- */
+@media (forced-colors: active) {
+  .ryr-panel, .ryr-ctrl, .ryr-dialog, .ryr-btn, .ryr-chip, .ryr-status { border: 1px solid CanvasText; }
+  .ryr-seg__ind { background: Highlight; }
+  .ryr-seg__opt:is([aria-pressed='true'], [aria-current='page'], [aria-current='true']) { color: HighlightText; }
+  .ryr-switch__track { border: 1px solid CanvasText; }
+  .ryr-switch__input:checked + .ryr-switch__track { background: Highlight; }
+  .ryr-switch__knob { background: CanvasText; }
+}
+
+/* ---------- print: glass, photo, veil and floating controls disappear ---------- */
+@media print {
+  html, body { background: #FFFFFF !important; color: #000000 !important; }
+  *, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; text-shadow: none !important; animation: none !important; transition: none !important; }
+  .ryr-canvas, .ryr-topbar, .ryr-tabbar, .ryr-toasts, .ryr-dialog, .ryr-skip, .ryr-no-print { display: none !important; }
+  .ryr-shell { width: auto; margin: 0; padding: 0 !important; display: block; }
+  .ryr-panel, .ryr-backing { background: #FFFFFF !important; padding: 0 !important; border-radius: 0 !important; }
+  .ryr-status { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

@@ -1,6 +1,11 @@
 /vendor/
 /node_modules/
+/composer.lock
+/.phpunit.cache/
+/.phpunit.result.cache
+/tests/browser/output/
 .env*
 auth.json
 .DS_Store
 Thumbs.db
+/build/.cache/

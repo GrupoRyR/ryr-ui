@@ -1,0 +1,26 @@
+{
+  "accent-ink": {
+    "$type": "color",
+    "$value": "{color.segurex.11-dark}"
+  },
+  "accent-tint": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.949,
+        0.3961,
+        0.1333
+      ],
+      "alpha": 0.16
+    }
+  },
+  "matte": {
+    "$value": "linear-gradient(rgb(22 21 20 / .22), rgb(22 21 20 / .22))",
+    "$extensions": {
+      "com.gruporyr.css": {
+        "raw": true
+      }
+    }
+  }
+}

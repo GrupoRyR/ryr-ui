@@ -1,0 +1,30 @@
+{
+  "frame": {
+    "bg": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1176,
+          0.2745,
+          0.4706
+        ],
+        "alpha": 0.22
+      }
+    }
+  },
+  "ctrl": {
+    "bg": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0627,
+          0.1569,
+          0.2824
+        ],
+        "alpha": 0.58
+      }
+    }
+  }
+}

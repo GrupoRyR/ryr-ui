@@ -1,0 +1,118 @@
+// Build-time contrast test (marca-ryr tokens.md §6): every semantic pair on solid colours, per brand x theme.
+// Text >= 4.5:1, non-text (icons, field edges, focus, selected fills) >= 3:1. Translucent backgrounds are
+// flattened over the theme's solid surface (what the page shows with «Transparencia» off). Pairs over real
+// glass and photos are measured through the filter by hand (README «Contraste a través del vidrio»).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const DIST = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
+const tokens = JSON.parse(readFileSync(join(DIST, 'tokens.json'), 'utf8'));
+
+// ---------- colour maths ----------
+export function parse(v) {
+  if (typeof v !== 'string') throw new Error(`not a colour: ${JSON.stringify(v)}`);
+  let m = v.match(/^#([0-9a-f]{6})$/i);
+  if (m) return [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16)).concat(1);
+  m = v.match(/^rgb\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\s*\)$/);
+  if (m) return [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]];
+  throw new Error(`unparsed colour: ${v}`);
+}
+export const over = (top, bottom) => { const a = top[3]; return [0, 1, 2].map(i => top[i] * a + bottom[i] * (1 - a)).concat(1); };
+const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+const unlin = c => 255 * (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
+export const luminance = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+export const ratio = (a, b) => { const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+// color-mix(in oklab, c, black p) for the darker end of the primary gradient.
+function toOklab([r, g, b]) {
+  const [R, G, B] = [r, g, b].map(lin);
+  const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B);
+  const m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B);
+  const s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
+  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+}
+function fromOklab([L, a, b]) {
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3, m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3, s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s].map(c => Math.min(255, Math.max(0, unlin(c)))).concat(1);
+}
+export const mixBlack = (c, p) => { const [L, a, b] = toOklab(c); return fromOklab([L * (1 - p), a * (1 - p), b * (1 - p)]); };
+
+// ---------- pairs ----------
+const TEXT = 4.5, UI = 3;
+function pairs(t) {
+  const c = name => parse(t[`--ryr-${name}`].value);
+  const solid = c('surface-solid');
+  const backing = over(c('backing'), solid);
+  const field = over(c('field-bg'), backing);
+  const pill = name => over(c(`${name}-bg`), backing);
+  const btn = c('btn'), btnLow = mixBlack(btn, 0.14);
+  const list = [];
+  const add = (fg, bg, min, label) => list.push({ fg, bg, min, label });
+  for (const ink of ['ink', 'ink-2', 'accent-ink', 'ok', 'warn', 'crit', 'info']) {
+    add(c(ink), solid, TEXT, `${ink} on surface-solid`);
+    add(c(ink), backing, TEXT, `${ink} on backing`);
+  }
+  add(c('ink'), field, TEXT, 'ink on field-bg');
+  add(c('ink-2'), field, TEXT, 'ink-2 (hint, placeholder) on field-bg');
+  for (const s of ['ok', 'warn', 'crit', 'info']) add(c(s), pill(s), TEXT, `${s} on ${s}-bg (status pill)`);
+  for (const s of ['ok', 'warn', 'crit', 'info']) add(c('ink'), pill(s), TEXT, `ink on ${s}-bg (alert)`);
+  add(c('accent-ink'), over(c('accent-tint'), backing), TEXT, 'accent-ink on accent-tint (active chip)');
+  add(c('ink'), over(c('accent-tint'), backing), TEXT, 'ink on accent-tint (selected row)');
+  add(c('btn-fg'), btn, TEXT, 'btn-fg on btn (primary button, selected pill, top)');
+  add(c('btn-fg'), btnLow, TEXT, 'btn-fg on btn darkened 14 % (bottom of the gradient)');
+  add(c('ink-inverse'), c('ink'), TEXT, 'ink-inverse on ink (tooltip)');
+  add(c('ctrl-ink-2'), solid, TEXT, 'ctrl-ink-2 on surface-solid (controls, «Transparencia» off)');
+  add(c('ink'), solid, TEXT, 'ink on surface-solid (controls, «Transparencia» off)');
+  // Non-text.
+  add(over(c('field-edge'), backing), backing, UI, 'field-edge on backing');
+  add(c('focus'), backing, UI, 'focus ring on backing');
+  add(c('ink-3'), backing, UI, 'ink-3 (icons) on backing');
+  add(c('field-focus-border'), backing, UI, 'field focus border on backing');
+  add(c('toast-ok'), solid, UI, 'toast-ok icon on surface-solid');
+  for (const s of ['ok', 'warn', 'crit']) add(c(s), backing, UI, `${s} icon on backing`);
+  return list;
+}
+
+for (const [combo, t] of Object.entries(tokens.themes)) {
+  test(`contrast ${combo}`, () => {
+    const failures = [];
+    for (const p of pairs(t)) {
+      const r = ratio(p.fg, p.bg);
+      if (r < p.min) failures.push(`${p.label}: ${r.toFixed(2)}:1 < ${p.min}:1`);
+    }
+    assert.deepEqual(failures, [], `${combo} has pairs under the threshold`);
+  });
+}
+
+test('every combination has the same token names', () => {
+  const names = Object.values(tokens.themes).map(t => Object.keys(t).sort().join());
+  assert.equal(new Set(names).size, 1);
+});
+
+test('semantic and component tiers hold no opaque literal colour', () => {
+  // An opaque colour (a brand hex) lives only in tokens/primitive; the other tiers reference it.
+  // Alpha colours (washes, tints, glass) are allowed: they are recipes, not palette entries.
+  const ROOT = join(DIST, '..', 'tokens');
+  const files = readdirSync(ROOT, { recursive: true }).filter(f => /^(semantic|component)[\\/].+\.json$/.test(f));
+  const found = [];
+  const walk = (node, path, file) => {
+    if (node && typeof node === 'object' && '$value' in node) {
+      const v = node.$value;
+      if (v && typeof v === 'object' && !Array.isArray(v) && v.colorSpace && (v.alpha ?? 1) === 1) found.push(`${file}: ${path}`);
+      return;
+    }
+    for (const [k, child] of Object.entries(node ?? {})) if (!k.startsWith('$')) walk(child, path ? `${path}.${k}` : k, file);
+  };
+  for (const f of files) walk(JSON.parse(readFileSync(join(ROOT, f), 'utf8')), '', f);
+  assert.ok(files.length > 0);
+  assert.deepEqual(found, []);
+});
+
+test('the checker flags the known failing pairs of the standard', () => {
+  // tokens.md: white on #F26522 is 3:1 and #0B5FA5 on a dark surface fails; white on #C6531C is 4.51:1.
+  assert.ok(ratio(parse('#FFFFFF'), parse('#F26522')) < 4.5);
+  assert.ok(ratio(parse('#0B5FA5'), parse('#1E1F23')) < 3);
+  assert.ok(Math.abs(ratio(parse('#FFFFFF'), parse('#C6531C')) - 4.51) < 0.01);
+});

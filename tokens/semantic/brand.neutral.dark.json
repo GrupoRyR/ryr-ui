@@ -1,0 +1,26 @@
+{
+  "accent-ink": {
+    "$type": "color",
+    "$value": "{color.neutral.11-dark}"
+  },
+  "accent-tint": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        1,
+        1,
+        1
+      ],
+      "alpha": 0.1
+    }
+  },
+  "btn": {
+    "$type": "color",
+    "$value": "{color.gray.50}"
+  },
+  "btn-fg": {
+    "$type": "color",
+    "$value": "{color.gray.1000}"
+  }
+}

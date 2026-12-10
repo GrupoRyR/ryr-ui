@@ -1,0 +1,104 @@
+// Browser smoke test: the kitchen sink (tests/browser/kitchen-sink.html, built dist/ files, no Laravel)
+// in every brand x theme at 375 px and 1280 px. Fails on axe violations (serious or critical), horizontal
+// scroll, console errors, or a broken interaction. Uses the installed Edge (channel msedge) unless
+// RYR_BROWSER_CHANNEL says otherwise: npx playwright install is not needed.
+import { chromium } from 'playwright';
+import { AxeBuilder } from '@axe-core/playwright';
+import { createServer } from 'node:http';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, extname, join, normalize, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const OUT = join(ROOT, 'tests', 'browser', 'output');
+const BRANDS = ['segurex', 'derivados', 'neutral'];
+const THEMES = ['light', 'dark'];
+const WIDTHS = [[375, 812], [1280, 800]];
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml' };
+
+// Static server over http (not file://), limited to the repository.
+const server = createServer((req, res) => {
+  const path = normalize(join(ROOT, decodeURIComponent(new URL(req.url, 'http://x').pathname)));
+  if (!path.startsWith(ROOT)) { res.writeHead(403).end(); return; }
+  try {
+    const body = readFileSync(path);
+    res.writeHead(200, { 'Content-Type': TYPES[extname(path)] || 'application/octet-stream' }).end(body);
+  } catch { res.writeHead(404).end(); }
+});
+await new Promise(r => server.listen(0, '127.0.0.1', r));
+const base = `http://127.0.0.1:${server.address().port}/tests/browser/kitchen-sink.html`;
+
+const browser = await chromium.launch({ channel: process.env.RYR_BROWSER_CHANNEL || 'msedge' });
+const results = [];
+let failed = false;
+
+for (const brand of BRANDS) {
+  for (const theme of THEMES) {
+    for (const [width, height] of WIDTHS) {
+      const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 });
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', e => errors.push(e.message));
+      page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+      await page.goto(`${base}?brand=${brand}&theme=${theme}`, { waitUntil: 'networkidle' });
+      await page.waitForFunction(() => window.Ryr && document.querySelector('[data-ryr-init]'));
+      await page.waitForTimeout(400); // finite animations (dialog, indicator) settle
+
+      const scroll = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+      const serious = axe.violations.filter(v => ['serious', 'critical'].includes(v.impact));
+      const checks = await page.evaluate(() => {
+        const html = document.documentElement;
+        const ok = {};
+        ok.version = html.dataset.ryrUi === window.Ryr.version;
+        ok.brand = getComputedStyle(html).getPropertyValue('--ryr-btn').trim() !== '';
+        ok.errorSummaryFocused = document.activeElement?.classList.contains('ryr-error-summary') ?? false;
+        ok.tableLabels = [...document.querySelectorAll('.ryr-table tbody td')].every(td => td.hasAttribute('data-label'));
+        ok.indicator = parseFloat(document.querySelector('#seg-periodo .ryr-seg__ind').style.width) > 0;
+        return ok;
+      });
+      // Interactions: segmented, toast with undo, dialog open and close, transparency switch.
+      await page.click('#seg-periodo [data-value="mes"]');
+      checks.segmented = await page.evaluate(() =>
+        document.querySelector('#seg-periodo [data-value="mes"]').getAttribute('aria-pressed') === 'true' &&
+        document.querySelector('#seg-periodo input[type="hidden"]').value === 'mes');
+      await page.click('#lanzar-toast');
+      checks.toast = await page.locator('.ryr-toast', { hasText: 'Pago aprobado' }).count() === 1 &&
+        await page.locator('.ryr-toast [data-ryr-toast-action]').count() === 1;
+      await page.click('#abrir-dialogo');
+      checks.dialogOpen = await page.evaluate(() => document.getElementById('anular').open);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(300);
+      checks.dialogClosed = await page.evaluate(() => !document.getElementById('anular').open && document.activeElement?.id === 'abrir-dialogo');
+      await page.evaluate(() => { const s = document.getElementById('ryr-transparencia'); s.click(); });
+      checks.transparency = await page.evaluate(() => document.documentElement.dataset.transparencia === 'reducida' && localStorage.getItem('ryr:transparencia') === 'reducida');
+
+      const failedChecks = Object.entries(checks).filter(([, v]) => !v).map(([k]) => k);
+      const row = {
+        brand, theme, width,
+        axe: serious.map(v => `${v.id} (${v.impact}): ${v.nodes.length} node(s) ${v.nodes.slice(0, 3).map(n => n.target.join(' ')).join(' | ')}`),
+        incomplete: axe.incomplete.filter(v => ['serious', 'critical'].includes(v.impact)).map(v => v.id),
+        horizontalScroll: scroll,
+        consoleErrors: errors,
+        failedChecks
+      };
+      if (row.axe.length || scroll > 0 || errors.length || failedChecks.length) failed = true;
+      results.push(row);
+      mkdirSync(OUT, { recursive: true });
+      await page.screenshot({ path: join(OUT, `${brand}-${theme}-${width}.png`), fullPage: true });
+      await context.close();
+    }
+  }
+}
+
+await browser.close();
+server.close();
+mkdirSync(OUT, { recursive: true });
+writeFileSync(join(OUT, 'results.json'), JSON.stringify(results, null, 2));
+for (const r of results) {
+  const status = r.axe.length || r.horizontalScroll > 0 || r.consoleErrors.length || r.failedChecks.length ? 'FAIL' : 'ok  ';
+  console.log(`${status} ${r.brand.padEnd(9)} ${r.theme.padEnd(5)} ${String(r.width).padStart(4)} px  axe serious/critical: ${r.axe.length}  h-scroll: ${r.horizontalScroll}px  console errors: ${r.consoleErrors.length}  checks failed: ${r.failedChecks.join(', ') || 'none'}`);
+  for (const a of r.axe) console.log(`       axe ${a}`);
+  for (const e of r.consoleErrors) console.log(`       console ${e}`);
+}
+process.exitCode = failed ? 1 : 0;

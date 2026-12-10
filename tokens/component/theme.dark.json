@@ -1,0 +1,183 @@
+{
+  "frame": {
+    "bg": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1569,
+          0.1608,
+          0.1804
+        ],
+        "alpha": 0.2
+      }
+    },
+    "filter": {
+      "$value": "blur(6px) saturate(150%) brightness(.95)",
+      "$extensions": {
+        "com.gruporyr.css": {
+          "raw": true
+        }
+      }
+    },
+    "filter-touch": {
+      "$value": "blur(4px) saturate(150%) brightness(.95)",
+      "$extensions": {
+        "com.gruporyr.css": {
+          "raw": true
+        }
+      }
+    }
+  },
+  "ctrl": {
+    "bg": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1333,
+          0.1373,
+          0.1569
+        ],
+        "alpha": 0.55
+      }
+    },
+    "filter": {
+      "$value": "blur(3px) saturate(170%) brightness(.90)",
+      "$extensions": {
+        "com.gruporyr.css": {
+          "raw": true
+        }
+      }
+    },
+    "filter-touch": {
+      "$value": "blur(2px) saturate(170%) brightness(.90)",
+      "$extensions": {
+        "com.gruporyr.css": {
+          "raw": true
+        }
+      }
+    },
+    "edge": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              1,
+              1,
+              1
+            ],
+            "alpha": 0.38
+          },
+          "offsetX": {
+            "value": 1.5,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 1.5,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 0,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -0.5,
+            "unit": "px"
+          },
+          "inset": true
+        },
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              1,
+              1,
+              1
+            ],
+            "alpha": 0.16
+          },
+          "offsetX": {
+            "value": -1,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": -1,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 0,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -0.5,
+            "unit": "px"
+          },
+          "inset": true
+        },
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              1,
+              1,
+              1
+            ],
+            "alpha": 0.08
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 0,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 14,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          },
+          "inset": true
+        }
+      ]
+    },
+    "ink-2": {
+      "$type": "color",
+      "$value": "{color.gray.200}"
+    }
+  },
+  "glow": {
+    "color": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          1,
+          1
+        ],
+        "alpha": 0.12
+      }
+    }
+  },
+  "field": {
+    "focus-border": {
+      "$type": "color",
+      "$value": "{accent-ink}"
+    },
+    "focus-ring": {
+      "$value": "0 0 0 3px color-mix(in oklab, {accent-ink}, transparent 72%)",
+      "$extensions": {
+        "com.gruporyr.css": {
+          "raw": true
+        }
+      }
+    }
+  }
+}

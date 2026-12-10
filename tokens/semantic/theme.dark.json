@@ -1,0 +1,239 @@
+{
+  "$description": "Dark theme overrides only (Primer model).",
+  "ink": {
+    "$type": "color",
+    "$value": "{color.gray.50}"
+  },
+  "ink-2": {
+    "$type": "color",
+    "$value": "{color.gray.300}"
+  },
+  "ink-3": {
+    "$type": "color",
+    "$value": "{color.gray.400}"
+  },
+  "ink-inverse": {
+    "$type": "color",
+    "$value": "{color.gray.1000}"
+  },
+  "focus": {
+    "$type": "color",
+    "$value": "{color.gray.50}"
+  },
+  "ok": {
+    "$type": "color",
+    "$value": "{color.green.300}"
+  },
+  "ok-bg": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.3569,
+        0.7686,
+        0.5412
+      ],
+      "alpha": 0.16
+    }
+  },
+  "warn": {
+    "$type": "color",
+    "$value": "{color.amber.300}"
+  },
+  "warn-bg": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.8784,
+        0.6902,
+        0.2902
+      ],
+      "alpha": 0.16
+    }
+  },
+  "crit": {
+    "$type": "color",
+    "$value": "{color.red.300}"
+  },
+  "crit-bg": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.949,
+        0.5294,
+        0.498
+      ],
+      "alpha": 0.16
+    }
+  },
+  "info": {
+    "$type": "color",
+    "$value": "{color.gray.300}"
+  },
+  "info-bg": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.7882,
+        0.7961,
+        0.8157
+      ],
+      "alpha": 0.12
+    }
+  },
+  "backing": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.102,
+        0.1059,
+        0.1216
+      ],
+      "alpha": 0.88
+    }
+  },
+  "backing-edge": {
+    "$type": "shadow",
+    "$value": [
+      {
+        "color": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
+          ],
+          "alpha": 0.1
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 1,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        },
+        "inset": true
+      },
+      {
+        "color": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.25
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 1,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 2,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    ]
+  },
+  "surface": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.102,
+        0.1059,
+        0.1216
+      ],
+      "alpha": 0.74
+    }
+  },
+  "surface-solid": {
+    "$type": "color",
+    "$value": "{color.surface.dark}"
+  },
+  "surface-fallback": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1176,
+        0.1216,
+        0.1373
+      ],
+      "alpha": 0.97
+    }
+  },
+  "border": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        1,
+        1,
+        1
+      ],
+      "alpha": 0.1
+    }
+  },
+  "field-bg": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1412,
+        0.1451,
+        0.1647
+      ],
+      "alpha": 0.86
+    }
+  },
+  "field-edge": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.949,
+        0.949,
+        0.9373
+      ],
+      "alpha": 0.4
+    }
+  },
+  "elevation": {
+    "$type": "shadow",
+    "$value": "{shadow.float.dark}"
+  },
+  "canvas": {
+    "$type": "color",
+    "$value": "{color.canvas.dark}"
+  },
+  "veil": {
+    "$value": "linear-gradient(180deg, rgb(10 10 12 / .62), rgb(14 14 18 / .80))",
+    "$extensions": {
+      "com.gruporyr.css": {
+        "raw": true
+      }
+    }
+  }
+}

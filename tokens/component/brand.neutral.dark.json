@@ -1,0 +1,23 @@
+{
+  "toast": {
+    "ok": {
+      "$type": "color",
+      "$value": "{ok}"
+    }
+  },
+  "ctrl": {
+    "bg": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1333,
+          0.1373,
+          0.1569
+        ],
+        "alpha": 0.72
+      },
+      "$description": "Denser tint: a toast fell to 3.93:1 at 375 px (was .55)"
+    }
+  }
+}

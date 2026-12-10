@@ -1,0 +1,46 @@
+{
+  "accent": {
+    "$type": "color",
+    "$value": "{color.neutral.9}"
+  },
+  "accent-ink": {
+    "$type": "color",
+    "$value": "{color.neutral.11}"
+  },
+  "accent-tint": {
+    "$type": "color",
+    "$value": "{color.neutral.3}"
+  },
+  "btn": {
+    "$type": "color",
+    "$value": "{color.neutral.9-solid}"
+  },
+  "btn-fg": {
+    "$type": "color",
+    "$value": "{color.white}"
+  },
+  "matte": {
+    "$value": "none",
+    "$extensions": {
+      "com.gruporyr.css": {
+        "raw": true
+      }
+    }
+  },
+  "grain": {
+    "$value": "none",
+    "$extensions": {
+      "com.gruporyr.css": {
+        "raw": true
+      }
+    }
+  },
+  "photo-filter": {
+    "$value": "none",
+    "$extensions": {
+      "com.gruporyr.css": {
+        "raw": true
+      }
+    }
+  }
+}
