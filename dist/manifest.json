@@ -1,25 +1,25 @@
 {
-  "version": "2.1.0",
+  "version": "2.1.1",
   "files": {
     "ryr.css": {
-      "hash": "663a68f1592e",
-      "bytes": 75821,
-      "gzip": 9672
+      "hash": "1ec6d84ef717",
+      "bytes": 75842,
+      "gzip": 9679
     },
     "ryr.js": {
-      "hash": "c51fd244578f",
+      "hash": "73c709a163ac",
       "bytes": 40024,
       "gzip": 15231
     },
     "tokens.json": {
-      "hash": "5b506d0b2cfd",
+      "hash": "5510e9063294",
       "bytes": 44089,
       "gzip": 3154
     },
     "tailwind-theme.css": {
-      "hash": "7844cd224c43",
+      "hash": "02bbd93b6579",
       "bytes": 2487,
-      "gzip": 673
+      "gzip": 672
     }
   }
 }
