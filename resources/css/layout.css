@@ -38,7 +38,8 @@
   .ryr-topbar { gap: 8px; }
   .ryr-topbar .ryr-topbar__nav { display: none; }
   .ryr-shell:has(.ryr-tabbar) { margin-bottom: 0; padding-bottom: calc(var(--ryr-tabbar-bottom) + var(--ryr-tabbar-height) + 20px); }
-  .ryr-tabbar {
+  /* `.ryr-tabbar.ryr-ctrl` outranks `.ryr-ctrl { position: relative }`, which comes later with the same specificity. */
+  .ryr-tabbar, .ryr-tabbar.ryr-ctrl {
     display: block; position: fixed; z-index: 45; left: 50%; translate: -50% 0; bottom: var(--ryr-tabbar-bottom);
     padding: 6px; border-radius: var(--ryr-radius-pill); max-width: calc(100% - 24px);
   }

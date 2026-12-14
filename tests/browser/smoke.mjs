@@ -58,6 +58,18 @@ for (const brand of BRANDS) {
         ok.indicator = parseFloat(document.querySelector('#seg-periodo .ryr-seg__ind').style.width) > 0;
         return ok;
       });
+      // Phone tab bar: fixed to the bottom of the viewport (it lost to `.ryr-ctrl { position: relative }` in 2.1.0
+      // and scrolled away at the end of the page); hidden on desktop.
+      checks.tabbar = await page.evaluate(phone => {
+        const bar = document.querySelector('.ryr-tabbar');
+        const style = getComputedStyle(bar);
+        if (!phone) return style.display === 'none';
+        window.scrollTo(0, 0);
+        const rect = bar.getBoundingClientRect();
+        const ok = style.position === 'fixed' && rect.bottom <= innerHeight && rect.bottom > innerHeight - 120 && rect.height > 0;
+        window.scrollTo(0, 0);
+        return ok;
+      }, width < 700);
       // Interactions: segmented, toast with undo, dialog open and close, transparency switch.
       await page.click('#seg-periodo [data-value="mes"]');
       checks.segmented = await page.evaluate(() =>
