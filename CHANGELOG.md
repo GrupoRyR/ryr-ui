@@ -4,6 +4,11 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [2.1.1]
+
+### Fixed
+- Phone tab bar (`<x-slot:tabbar>` of `<x-ryr::shell>`, under 700 px): it is fixed to the bottom of the screen again. In 2.1.0 `.ryr-ctrl { position: relative }`, with the same specificity and later in the file, beat `.ryr-tabbar { position: fixed }`, so the bar sat at the end of the page instead of floating (ticket `20261214-sgx-gastos-004`, point 1, offices hub). The browser smoke test now checks the computed `position` and that the bar sits at the bottom of a 375 px viewport.
+
 ## [2.1.0]
 
 Three components Gestor de Cartera asked for in ticket `20261209-gestor-cartera-004` (offices hub), from the gallery designs the user approved on 2026-12-09 (screen «Cartera»).
