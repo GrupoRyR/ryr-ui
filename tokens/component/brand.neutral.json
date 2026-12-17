@@ -5,5 +5,20 @@
       "$value": "{color.green.800}",
       "$description": "Neutral light: check icon over the darkest part of the photo (was 1.63:1)"
     }
+  },
+  "field": {
+    "$description": "Neutral light: the accent is grey (#5E6168), as dark as the resting field edge since 2.1.2; the focus border and ring use accent-ink, as the dark theme does.",
+    "focus-border": {
+      "$type": "color",
+      "$value": "{accent-ink}"
+    },
+    "focus-ring": {
+      "$value": "0 0 0 3px color-mix(in oklab, {accent-ink}, transparent 72%)",
+      "$extensions": {
+        "com.gruporyr.css": {
+          "raw": true
+        }
+      }
+    }
   }
 }

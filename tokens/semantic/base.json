@@ -246,9 +246,9 @@
         0.098,
         0.1098
       ],
-      "alpha": 0.48
+      "alpha": 0.72
     },
-    "$description": "3:1 border of fields and outline buttons. Was .42 in the gallery: 2.65:1 on the backing (build contrast test, 2026-12-09); .48 gives 3.14:1. Re-measure through the glass (verificacion.md §2)."
+    "$description": "3:1 border of fields and the upload zone. .48 measured 1.70-2.42:1 through the glass in SGX Gastos (2026-12-17, WebKit and Chromium); .72 gives 3.73:1 or more on the worst background those measurements imply (build contrast test). Was .42 in the gallery."
   },
   "elevation": {
     "$type": "shadow",
