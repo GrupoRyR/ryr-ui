@@ -26,6 +26,7 @@ class RyrUiServiceProvider extends ServiceProvider
 
         Blade::directive('ryrStyles', fn (string $expression) => '<?php echo app(\\Ryr\\Ui\\AssetManager::class)->styles('.($expression ?: '[]').'); ?>');
         Blade::directive('ryrScripts', fn (string $expression) => '<?php echo app(\\Ryr\\Ui\\AssetManager::class)->scripts('.($expression ?: '[]').'); ?>');
+        Blade::directive('ryrFavicons', fn (string $expression) => '<?php echo app(\\Ryr\\Ui\\AssetManager::class)->favicons('.$expression.'); ?>');
         Blade::directive('ryrHtmlAttributes', fn (string $expression) => '<?php echo app(\\Ryr\\Ui\\AssetManager::class)->htmlAttributes('.$expression.'); ?>');
 
         $this->registerRoute();
@@ -45,7 +46,7 @@ class RyrUiServiceProvider extends ServiceProvider
         $prefix = trim((string) ($config['prefix'] ?? 'ryr-ui'), '/');
 
         Route::get($prefix.'/{file}', AssetController::class)
-            ->where('file', '[A-Za-z0-9][A-Za-z0-9_-]*\.(css|js|json)')
+            ->where('file', '[A-Za-z0-9][A-Za-z0-9_-]*\.(css|js|json|svg|png)')
             ->middleware((array) ($config['middleware'] ?? []))
             ->name('ryr-ui.asset');
     }

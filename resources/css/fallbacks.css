@@ -50,7 +50,14 @@
 @media (forced-colors: active) {
   .ryr-panel, .ryr-ctrl, .ryr-dialog, .ryr-btn, .ryr-chip, .ryr-status { border: 1px solid CanvasText; }
   .ryr-seg__ind { background: Highlight; }
-  .ryr-seg__opt:is([aria-pressed='true'], [aria-current='page'], [aria-current='true']) { color: HighlightText; }
+  /* The selected option paints its own Highlight pill and opts out of forced colours. With `auto` the browser
+     draws a Canvas backplate behind the label, and HighlightText is the Canvas colour in the usual palettes:
+     the label became a solid block (2.1.1). Without JS the brand fill was dropped and the text sat on Canvas.
+     The second selector matches the no-JS rule of components.css so this one wins by source order. */
+  .ryr-seg__opt:is([aria-pressed='true'], [aria-current='page'], [aria-current='true']),
+  .ryr-seg:not([data-ryr-init~='segmented']) .ryr-seg__opt:is([aria-pressed='true'], [aria-current='page'], [aria-current='true']) {
+    forced-color-adjust: none; background: Highlight; color: HighlightText; box-shadow: none; outline-color: CanvasText;
+  }
   .ryr-switch__track { border: 1px solid CanvasText; }
   .ryr-switch__input:checked + .ryr-switch__track { background: Highlight; }
   .ryr-switch__knob { background: CanvasText; }

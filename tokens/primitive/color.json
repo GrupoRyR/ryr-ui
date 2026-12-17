@@ -357,14 +357,14 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.0941,
-            0.3843,
-            0.2157
+            0.0824,
+            0.3451,
+            0.1882
           ],
           "alpha": 1,
-          "hex": "#186237"
+          "hex": "#155830"
         },
-        "$description": "ok, light (was #1E7B45, 3.73:1)"
+        "$description": "ok, light (was #186237: 4.41:1 in WebKit on the status pill at the bottom of a 375 px screen, SGX Gastos 2026-12-17; #1E7B45 before that, 3.73:1)"
       },
       "800": {
         "$type": "color",

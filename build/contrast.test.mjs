@@ -86,6 +86,53 @@ for (const [combo, t] of Object.entries(tokens.themes)) {
   });
 }
 
+// ---------- worst backgrounds measured through the glass ----------
+// SGX Gastos measured ryr/ui 2.1.1 through the real filter (docs/verificacion-marca-2.md, 2026-12-17: Chromium,
+// WebKit without the lens, «Transparencia» off). From each measured ratio and the 2.1.1 colour we solve the
+// grey the pixel next to it must have had, then check the current tokens against that same pixel.
+const grey = l => { let lo = 0, hi = 255; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (luminance([m, m, m]) < l) lo = m; else hi = m; } return [lo, lo, lo, 1]; };
+// The pixel that gave `measured` against `fg`: lighter than fg in light theme, darker in dark theme.
+export const impliedBackground = (fg, measured, lighter) => grey(lighter
+  ? measured * (luminance(fg) + 0.05) - 0.05
+  : (luminance(fg) + 0.05) / measured - 0.05);
+const MEASURED = {
+  light: { fieldEdge: { was: 'rgb(23 25 28 / 0.48)', ratios: [2.04, 1.70, 2.20] }, ok: { was: '#186237', ratios: [4.41] } },
+  dark: { fieldEdge: { was: 'rgb(242 242 239 / 0.4)', ratios: [2.64, 2.22, 2.20] }, ok: { was: '#5BC48A', ratios: [5.33] } },
+};
+export function measuredPairs(t, theme) {
+  const c = name => parse(t[`--ryr-${name}`].value);
+  const m = MEASURED[theme], light = theme === 'light';
+  // The field border is drawn over the field's own background (background-clip: border-box).
+  const field = over(c('field-bg'), over(c('backing'), c('surface-solid')));
+  const list = [];
+  for (const r of m.fieldEdge.ratios) {
+    const was = over(parse(m.fieldEdge.was), field);
+    const bg = impliedBackground(was, r, light);
+    list.push({ label: `field-edge where 2.1.1 measured ${r}:1`, before: ratio(was, bg), after: ratio(over(c('field-edge'), field), bg), min: UI });
+  }
+  for (const r of m.ok.ratios) {
+    const was = parse(m.ok.was);
+    const bg = impliedBackground(was, r, light);
+    list.push({ label: `ok text (status pill) where 2.1.1 measured ${r}:1`, before: ratio(was, bg), after: ratio(c('ok'), bg), min: light ? 4.8 : TEXT });
+  }
+  return list;
+}
+
+for (const [combo, t] of Object.entries(tokens.themes)) {
+  test(`contrast ${combo} on the worst backgrounds measured through the glass`, () => {
+    const failures = measuredPairs(t, combo.endsWith('/dark') ? 'dark' : 'light')
+      .filter(p => p.after < p.min).map(p => `${p.label}: ${p.after.toFixed(2)}:1 < ${p.min}:1`);
+    assert.deepEqual(failures, []);
+  });
+}
+
+test('the implied background reproduces the measured ratio', () => {
+  const fg = parse('#186237');
+  assert.ok(Math.abs(ratio(fg, impliedBackground(fg, 4.41, true)) - 4.41) < 0.01);
+  const light = parse('#F2F2EF');
+  assert.ok(Math.abs(ratio(light, impliedBackground(light, 2.22, false)) - 2.22) < 0.01);
+});
+
 test('every combination has the same token names', () => {
   const names = Object.values(tokens.themes).map(t => Object.keys(t).sort().join());
   assert.equal(new Set(names).size, 1);

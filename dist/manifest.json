@@ -1,25 +1,35 @@
 {
-  "version": "2.1.1",
+  "version": "2.1.2",
   "files": {
     "ryr.css": {
-      "hash": "1ec6d84ef717",
-      "bytes": 75842,
-      "gzip": 9679
+      "hash": "af107da26a08",
+      "bytes": 76200,
+      "gzip": 9716
     },
     "ryr.js": {
-      "hash": "73c709a163ac",
+      "hash": "d302dbec0abf",
       "bytes": 40024,
       "gzip": 15231
     },
     "tokens.json": {
-      "hash": "5510e9063294",
+      "hash": "16b4046d9686",
       "bytes": 44089,
-      "gzip": 3154
+      "gzip": 3155
     },
     "tailwind-theme.css": {
-      "hash": "02bbd93b6579",
+      "hash": "4388eef017fb",
       "bytes": 2487,
       "gzip": 672
+    },
+    "favicon-sgx-gastos-180.png": {
+      "hash": "9812aaff494d",
+      "bytes": 7009,
+      "gzip": 7005
+    },
+    "favicon-sgx-gastos.svg": {
+      "hash": "709850941480",
+      "bytes": 924,
+      "gzip": 474
     }
   }
 }

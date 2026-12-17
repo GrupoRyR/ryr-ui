@@ -30,6 +30,11 @@ class AssetController
             'X-Content-Type-Options' => 'nosniff',
         ];
 
+        // An SVG opened on its own is a document: no scripts, no fetches, only its inline styles.
+        if (pathinfo($file, PATHINFO_EXTENSION) === 'svg') {
+            $headers['Content-Security-Policy'] = "default-src 'none'; style-src 'unsafe-inline'";
+        }
+
         if (trim((string) $request->headers->get('If-None-Match')) === $etag) {
             return response('', 304, $headers);
         }

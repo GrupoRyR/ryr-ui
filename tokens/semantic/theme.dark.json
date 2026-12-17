@@ -217,8 +217,9 @@
         0.949,
         0.9373
       ],
-      "alpha": 0.4
-    }
+      "alpha": 0.6
+    },
+    "$description": ".4 measured 2.20-2.98:1 through the glass in SGX Gastos (2026-12-17); .6 gives 3.78:1 or more on the worst background those measurements imply."
   },
   "elevation": {
     "$type": "shadow",
