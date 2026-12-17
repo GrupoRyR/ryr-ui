@@ -4,6 +4,16 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [2.1.3] - 2026-12-17
+
+### Fixed
+- Field edge in light theme still under 3:1 on 2.1.2 (SGX Gastos re-measurement through the glass: WebKit 2.51–2.60 on 8 of 13 «Nuevo gasto» fields, Chromium 2.77 on one field at 375 px; rendered border about `rgb(149)` on `rgb(236 236 235)`). Cause: browsers paint a 1.5 px border as one device pixel at 1x, and a field on a fractional position (composited glass, scroll) spreads that pixel over two at about half strength. On the kitchen sink at a half-pixel offset the 2.1.2 edge drops to 2.23 (Chromium) and 1.99 (WebKit), and no colour fixes that alone: even `#303237` stays at 2.56. Fields and the upload zone now have a 2 px edge (`--ryr-field-edge-width`), which always keeps one pixel fully covered, and light `--ryr-field-edge` is the opaque `gray.600` `#5E6168` (5.25:1 on `rgb(236 236 235)`, 6.20:1 on `#FFFFFF`; 5.44:1 measured in Chromium and WebKit at every sub-pixel offset). Dark keeps its colour (ink at 60 %): with 2 px it measures 6.34:1 or more at every offset, where 1.5 px fell to 2.72 in Chromium at a half-pixel offset.
+- Build contrast test: the SGX 2.1.2 pair (`rgb(149)` on `rgb(236 236 235)`, 2.53:1) as a regression case, the light edge opaque and at least 3.3:1 on `rgb(236 236 235)` and `#FFFFFF`, and the edge width at least 2 px. The browser smoke test checks the computed 2 px edge in every brand and theme.
+
+### Known gaps
+- Not re-measured through the real glass in SGX Gastos yet; the numbers above are the kitchen sink at sub-pixel offsets plus the token checks.
+- Not in this release: the tab bar under `prefers-contrast: more` in WebKit (4.06:1 light, 2.76:1 dark in the same re-measurement).
+
 ## [2.1.2] - 2026-12-17
 
 Three accessibility findings SGX Gastos measured on 2.1.1 through the real glass (`docs/verificacion-marca-2.md` of `GrupoRyR/sgx-gastos`, 2026-12-17), and the SGX Gastos tab icon (ticket `20261217-sgx-gastos-005`, offices hub).
