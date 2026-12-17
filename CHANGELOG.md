@@ -4,6 +4,20 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [2.1.2]
+
+Three accessibility findings SGX Gastos measured on 2.1.1 through the real glass (`docs/verificacion-marca-2.md` of `GrupoRyR/sgx-gastos`, 2026-12-17).
+
+### Fixed
+- `<x-ryr::segmented>` under `forced-colors: active`: the label of the selected option (`aria-pressed`, `aria-current="page"` or `"true"`; top bar and phone tab bar, both themes) was hidden behind a solid block. The browser draws a Canvas backplate behind text in forced colours, and the label was set to `HighlightText`, which is the Canvas colour in the usual palettes; without JS the brand fill was dropped too, leaving the label on Canvas. The selected option now opts out (`forced-color-adjust: none`) and paints its own `Highlight` pill with `HighlightText`, with and without JS, and its focus ring is `CanvasText`. The browser smoke test checks it in both themes at 375 and 1280 px, with and without JS.
+- Field edge (`--ryr-field-edge`: inputs, selects, text areas, money input and the upload zone) under 3:1: ink at 48 % (light) and 40 % (dark) measured 1.70–2.42:1 and 2.20–2.98:1 through the glass. Now 72 % and 60 %: 3.73:1 or more (light) and 3.78:1 or more (dark) against the worst background those measurements imply. The resting edge is now as dark as the error red, so an invalid field and an invalid upload zone also get a thicker edge (1 px inset in `crit`), not only a hue; Neutral light focuses fields with `accent-ink` (`#17191C`) instead of its grey accent, which matched the new resting edge.
+- `ok` text in light theme (`.ryr-status--ok`, alerts, toasts): `#186237` measured 4.41:1 in WebKit on the status pill at the bottom of a 375 px screen. Now `#155830`: 5.07:1 against the same background, 6.91:1 on the pill over the backing. Dark theme unchanged (5.33:1 measured).
+- Build contrast test: pairs against the worst backgrounds measured through the glass, solved from each 2.1.1 measurement.
+
+### Known gaps
+- Not re-measured through the glass in an app: the new values come from the backgrounds the SGX measurements imply. SGX Gastos re-runs its measurement on 2.1.2.
+- Thin margins kept as they are (pass): selected pill text 4.92:1, «Sin comprobante» pill 4.60–4.65:1, tab bar icons 4.71:1.
+
 ## [2.1.1]
 
 ### Fixed
