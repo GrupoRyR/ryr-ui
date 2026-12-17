@@ -2,7 +2,7 @@
   "version": "2.1.1",
   "files": {
     "ryr.css": {
-      "hash": "fc40296318e0",
+      "hash": "5b63784572eb",
       "bytes": 76200,
       "gzip": 9716
     },
@@ -12,7 +12,7 @@
       "gzip": 15231
     },
     "tokens.json": {
-      "hash": "4ce122540318",
+      "hash": "31e9bf8583bd",
       "bytes": 44089,
       "gzip": 3155
     },

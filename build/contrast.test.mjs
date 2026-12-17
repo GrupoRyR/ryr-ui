@@ -96,8 +96,8 @@ export const impliedBackground = (fg, measured, lighter) => grey(lighter
   ? measured * (luminance(fg) + 0.05) - 0.05
   : (luminance(fg) + 0.05) / measured - 0.05);
 const MEASURED = {
-  light: { fieldEdge: { was: 'rgb(23 25 28 / 0.48)', ratios: [2.04, 1.70, 2.20] } },
-  dark: { fieldEdge: { was: 'rgb(242 242 239 / 0.4)', ratios: [2.64, 2.22, 2.20] } },
+  light: { fieldEdge: { was: 'rgb(23 25 28 / 0.48)', ratios: [2.04, 1.70, 2.20] }, ok: { was: '#186237', ratios: [4.41] } },
+  dark: { fieldEdge: { was: 'rgb(242 242 239 / 0.4)', ratios: [2.64, 2.22, 2.20] }, ok: { was: '#5BC48A', ratios: [5.33] } },
 };
 export function measuredPairs(t, theme) {
   const c = name => parse(t[`--ryr-${name}`].value);
@@ -109,6 +109,11 @@ export function measuredPairs(t, theme) {
     const was = over(parse(m.fieldEdge.was), field);
     const bg = impliedBackground(was, r, light);
     list.push({ label: `field-edge where 2.1.1 measured ${r}:1`, before: ratio(was, bg), after: ratio(over(c('field-edge'), field), bg), min: UI });
+  }
+  for (const r of m.ok.ratios) {
+    const was = parse(m.ok.was);
+    const bg = impliedBackground(was, r, light);
+    list.push({ label: `ok text (status pill) where 2.1.1 measured ${r}:1`, before: ratio(was, bg), after: ratio(c('ok'), bg), min: light ? 4.8 : TEXT });
   }
   return list;
 }
@@ -122,8 +127,8 @@ for (const [combo, t] of Object.entries(tokens.themes)) {
 }
 
 test('the implied background reproduces the measured ratio', () => {
-  const dark = parse('#17191C');
-  assert.ok(Math.abs(ratio(dark, impliedBackground(dark, 1.70, true)) - 1.70) < 0.01);
+  const fg = parse('#186237');
+  assert.ok(Math.abs(ratio(fg, impliedBackground(fg, 4.41, true)) - 4.41) < 0.01);
   const light = parse('#F2F2EF');
   assert.ok(Math.abs(ratio(light, impliedBackground(light, 2.22, false)) - 2.22) < 0.01);
 });
