@@ -126,6 +126,28 @@ for (const [combo, t] of Object.entries(tokens.themes)) {
   });
 }
 
+// SGX Gastos re-measured 2.1.2 (2026-12-17): in light theme the 1.5 px edge (ink at .72) rendered as rgb(149) on a
+// backing of rgb(236 236 235), 2.51-2.77:1. Browsers paint 1.5 px as one device pixel at 1x, and a field on a
+// fractional position spreads it over two pixels at about half strength, whatever its colour. Since 2.1.3 the edge is
+// 2 px (one pixel always fully covered, so the token colour is what shows) and opaque in light theme.
+const LIGHT_FIELD_SURROUNDINGS = { 'rgb(236 236 235), SGX 2.1.2 backing': parse('rgb(236 236 235)'), '#FFFFFF': parse('#FFFFFF') };
+for (const [combo, t] of Object.entries(tokens.themes).filter(([k]) => k.endsWith('/light'))) {
+  test(`${combo}: the opaque field edge reaches 3.3:1 against the lightest field surroundings`, () => {
+    const edge = parse(t['--ryr-field-edge'].value);
+    assert.equal(edge[3], 1, 'light field edge is opaque');
+    for (const [name, bg] of Object.entries(LIGHT_FIELD_SURROUNDINGS)) assert.ok(ratio(edge, bg) >= 3.3, `${ratio(edge, bg).toFixed(2)}:1 on ${name}`);
+  });
+}
+
+test('the field edge is at least 2 px, so one device pixel is always fully covered', () => {
+  for (const [combo, t] of Object.entries(tokens.themes)) assert.ok(parseFloat(t['--ryr-field-edge-width'].value) >= 2, combo);
+});
+
+test('regression: the 2.1.2 field edge SGX measured in WebKit fails 3:1', () => {
+  assert.ok(Math.abs(ratio(parse('rgb(149 149 149)'), parse('rgb(236 236 235)')) - 2.53) < 0.02);
+  assert.ok(ratio(parse('rgb(149 149 149)'), parse('rgb(236 236 235)')) < UI);
+});
+
 test('the implied background reproduces the measured ratio', () => {
   const fg = parse('#186237');
   assert.ok(Math.abs(ratio(fg, impliedBackground(fg, 4.41, true)) - 4.41) < 0.01);

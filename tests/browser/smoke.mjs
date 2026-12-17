@@ -56,6 +56,9 @@ for (const brand of BRANDS) {
         ok.errorSummaryFocused = document.activeElement?.classList.contains('ryr-error-summary') ?? false;
         ok.tableLabels = [...document.querySelectorAll('.ryr-table tbody td')].every(td => td.hasAttribute('data-label'));
         ok.indicator = parseFloat(document.querySelector('#seg-periodo .ryr-seg__ind').style.width) > 0;
+        // Field edge (2.1.3): 2 px, so one device pixel stays fully covered on a fractional position; opaque in light.
+        ok.fieldEdge = [...document.querySelectorAll('.ryr-input, .ryr-upload__zone')].every(el => getComputedStyle(el).borderLeftWidth === '2px') &&
+          (html.dataset.theme !== 'light' || !getComputedStyle(document.querySelector('.ryr-input')).borderLeftColor.startsWith('rgba'));
         return ok;
       });
       // Phone tab bar: fixed to the bottom of the viewport (it lost to `.ryr-ctrl { position: relative }` in 2.1.0

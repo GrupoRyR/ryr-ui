@@ -1,23 +1,23 @@
 {
-  "version": "2.1.2",
+  "version": "2.1.3",
   "files": {
     "ryr.css": {
-      "hash": "af107da26a08",
-      "bytes": 76200,
-      "gzip": 9716
+      "hash": "8a919c7b6ee4",
+      "bytes": 76604,
+      "gzip": 9731
     },
     "ryr.js": {
-      "hash": "d302dbec0abf",
+      "hash": "e78f2b7a02ca",
       "bytes": 40024,
       "gzip": 15231
     },
     "tokens.json": {
-      "hash": "16b4046d9686",
-      "bytes": 44089,
-      "gzip": 3155
+      "hash": "dc4de95d8edc",
+      "bytes": 44620,
+      "gzip": 3168
     },
     "tailwind-theme.css": {
-      "hash": "4388eef017fb",
+      "hash": "58d305e620de",
       "bytes": 2487,
       "gzip": 672
     },

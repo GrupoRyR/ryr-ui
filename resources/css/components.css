@@ -55,7 +55,7 @@
 .ryr-error svg { width: 16px; height: 16px; flex: none; }
 .ryr-input {
   width: 100%; min-height: 42px; padding: 9px 13px; margin: 0;
-  border-radius: var(--ryr-radius-m); border: 1.5px solid var(--ryr-field-edge);
+  border-radius: var(--ryr-radius-m); border: var(--ryr-field-edge-width) solid var(--ryr-field-edge);
   background: var(--ryr-field-bg); color: var(--ryr-ink);
   transition: border-color var(--ryr-duration-quick) var(--ryr-ease-out), box-shadow var(--ryr-duration-quick) var(--ryr-ease-out);
 }
@@ -352,7 +352,7 @@ select.ryr-input {
 .ryr-upload { display: grid; gap: 10px; min-width: 0; }
 .ryr-upload__zone {
   position: relative; display: grid; gap: 8px; justify-items: center; cursor: pointer; text-align: center;
-  padding: 20px 16px; border: 1.5px dashed var(--ryr-field-edge); border-radius: var(--ryr-radius-m); color: var(--ryr-ink-2);
+  padding: 20px 16px; border: var(--ryr-field-edge-width) dashed var(--ryr-field-edge); border-radius: var(--ryr-radius-m); color: var(--ryr-ink-2);
   transition: background var(--ryr-duration-quick), border-color var(--ryr-duration-quick);
 }
 .ryr-upload__zone > svg { width: 26px; height: 26px; color: var(--ryr-ink-2); }

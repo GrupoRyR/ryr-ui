@@ -239,16 +239,8 @@
   },
   "field-edge": {
     "$type": "color",
-    "$value": {
-      "colorSpace": "srgb",
-      "components": [
-        0.0902,
-        0.098,
-        0.1098
-      ],
-      "alpha": 0.72
-    },
-    "$description": "3:1 border of fields and the upload zone. .48 measured 1.70-2.42:1 through the glass in SGX Gastos (2026-12-17, WebKit and Chromium); .72 gives 3.73:1 or more on the worst background those measurements imply (build contrast test). Was .42 in the gallery."
+    "$value": "{color.gray.600}",
+    "$description": "Border of fields and the upload zone, opaque so the glass behind it cannot thin it. 2.1.2 (ink at .72, 1.5 px) still measured 2.51-2.77:1 in light theme (SGX Gastos re-measurement, 2026-12-17): browsers paint a 1.5 px border as one device pixel, and a field on a fractional position (composited glass, scroll) splits it over two pixels at about half strength (rgb(149) on rgb(236)). With field.edge-width 2 px one pixel is always fully covered: #5E6168 gives 5.25:1 on rgb(236 236 235) and 6.20:1 on #FFFFFF."
   },
   "elevation": {
     "$type": "shadow",

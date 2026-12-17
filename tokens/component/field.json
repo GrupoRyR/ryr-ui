@@ -1,5 +1,13 @@
 {
   "field": {
+    "edge-width": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "Field and upload-zone border. At 1.5 px browsers paint one device pixel at 1x, which a fractional position halves; 2 px always keeps one full pixel (2.1.3)."
+    },
     "focus-border": {
       "$type": "color",
       "$value": "{accent}"
