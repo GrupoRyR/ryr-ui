@@ -4,7 +4,7 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-## [2.1.2]
+## [2.1.2] - 2026-12-17
 
 Three accessibility findings SGX Gastos measured on 2.1.1 through the real glass (`docs/verificacion-marca-2.md` of `GrupoRyR/sgx-gastos`, 2026-12-17), and the SGX Gastos tab icon (ticket `20261217-sgx-gastos-005`, offices hub).
 

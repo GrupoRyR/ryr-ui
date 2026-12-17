@@ -2,7 +2,7 @@
 
 Shared UI package for the Laravel 13 apps of Grupo RYR (Segurex and SDC): Blade components, CSS and JS that implement the `marca-ryr` 2.0 standard (look B «Líquido» with the frame, approved on 2026-12-04). Every app installs it so all of them look and behave the same. It works with or without Livewire, and with Alpine.
 
-Status: **2.1.1**. See [CHANGELOG.md](CHANGELOG.md) and «Not in the package yet» below.
+Status: **2.1.2**. See [CHANGELOG.md](CHANGELOG.md) and «Not in the package yet» below.
 
 ## Install
 
@@ -44,7 +44,7 @@ The service provider is auto-discovered. Apps need no Node for the package: `dis
 | `@ryrStyles` | `<link rel="stylesheet" href="/ryr-ui/ryr.css?id=<hash>" data-navigate-track>` plus a tiny inline script that restores the «Transparencia» choice before the first paint |
 | `@ryrScripts` | `<script src="/ryr-ui/ryr.js?id=<hash>" defer data-navigate-once>` |
 | `@ryrFavicons('sgx-gastos')` | `<link rel="icon" type="image/svg+xml" href="/ryr-ui/favicon-sgx-gastos.svg?id=<hash>">` and `<link rel="apple-touch-icon" sizes="180x180" href="/ryr-ui/favicon-sgx-gastos-180.png?id=<hash>">`. Only apps whose icon ships in the package (today `sgx-gastos`); any other name throws |
-| `@ryrHtmlAttributes($brand, $theme)` | `data-brand="segurex\|derivados\|neutral" data-theme="light\|dark" data-ryr-ui="2.1.1"` |
+| `@ryrHtmlAttributes($brand, $theme)` | `data-brand="segurex\|derivados\|neutral" data-theme="light\|dark" data-ryr-ui="2.1.2"` |
 
 - CSP: both tags take a nonce: `@ryrStyles(['nonce' => $nonce])`. Without it they use `Vite::cspNonce()` when the app set one.
 - `$brand` accepts `segurex`, `derivados`, `neutral` (aliases `sgx`, `sdc`, `one`); anything else is `neutral`. Without `$theme` the page follows the operating system (`prefers-color-scheme`).
