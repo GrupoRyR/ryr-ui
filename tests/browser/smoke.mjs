@@ -460,6 +460,31 @@ for (const brand of BRANDS) {
   }
 }
 
+// Forced colours: the selected nav option (top bar at 1280 px, tab bar at 375 px) paints its own Highlight pill with
+// HighlightText and opts out of the Canvas text backplate, with and without JS. In 2.1.1 the backplate hid the label.
+const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+const lum = rgb => { const [r, g, b] = rgb.match(/[\d.]+/g).map(Number); return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b); };
+const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+for (const theme of THEMES) {
+  for (const [width, height] of WIDTHS) {
+    for (const js of [true, false]) {
+      const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, forcedColors: 'active', colorScheme: theme, javaScriptEnabled: js });
+      const page = await context.newPage();
+      await page.goto(`${base}?brand=segurex&theme=${theme}`, { waitUntil: 'networkidle' });
+      const bar = width < 700 ? '.ryr-tabbar' : '.ryr-topbar';
+      const s = await page.locator(`${bar} .ryr-seg__opt[aria-current="page"]`).first().evaluate(el => {
+        const cs = getComputedStyle(el);
+        return { adjust: cs.forcedColorAdjust, color: cs.color, bg: cs.backgroundColor };
+      });
+      const ratio = /rgba\(.*,\s*0\)$/.test(s.bg) ? 0 : contrast(s.color, s.bg);
+      const failedChecks = s.adjust === 'none' && ratio >= 4.5 ? [] : [`forcedColorsSelected (${s.adjust}, ${s.color} on ${s.bg}, ${ratio.toFixed(2)}:1)`];
+      if (failedChecks.length) failed = true;
+      results.push({ brand: `forced/${js ? 'js' : 'nojs'}`, theme, width, axe: [], incomplete: [], horizontalScroll: 0, consoleErrors: [], failedChecks });
+      await context.close();
+    }
+  }
+}
+
 await browser.close();
 server.close();
 mkdirSync(OUT, { recursive: true });
