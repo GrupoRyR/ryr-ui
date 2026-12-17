@@ -37,9 +37,37 @@ class AssetRouteTest extends TestCase
         $this->assertSame('application/json; charset=utf-8', $json->headers->get('Content-Type'));
     }
 
+    public function test_it_serves_the_svg_tab_icon_with_its_type_nosniff_and_a_locked_down_csp(): void
+    {
+        $response = $this->get('/ryr-ui/favicon-sgx-gastos.svg?id='.$this->hash('favicon-sgx-gastos.svg'));
+
+        $response->assertOk();
+        $this->assertSame('image/svg+xml', $response->headers->get('Content-Type'));
+        $this->assertSame('nosniff', $response->headers->get('X-Content-Type-Options'));
+        $this->assertSame("default-src 'none'; style-src 'unsafe-inline'", $response->headers->get('Content-Security-Policy'));
+        $this->assertStringContainsString('immutable', (string) $response->headers->get('Cache-Control'));
+        $this->assertSame(file_get_contents(__DIR__.'/../../dist/favicon-sgx-gastos.svg'), $response->getContent());
+    }
+
+    public function test_it_serves_the_apple_touch_icon_png_byte_for_byte_without_the_svg_csp(): void
+    {
+        $response = $this->get('/ryr-ui/favicon-sgx-gastos-180.png?id='.$this->hash('favicon-sgx-gastos-180.png'));
+
+        $response->assertOk();
+        $this->assertSame('image/png', $response->headers->get('Content-Type'));
+        $this->assertSame('nosniff', $response->headers->get('X-Content-Type-Options'));
+        $this->assertNull($response->headers->get('Content-Security-Policy'));
+        $this->assertSame(file_get_contents(__DIR__.'/../../dist/favicon-sgx-gastos-180.png'), $response->getContent());
+    }
+
+    public function test_the_css_and_js_get_no_svg_csp(): void
+    {
+        $this->assertNull($this->get('/ryr-ui/ryr.css')->headers->get('Content-Security-Policy'));
+    }
+
     public function test_the_hash_in_the_manifest_is_the_hash_of_the_file(): void
     {
-        foreach (['ryr.css', 'ryr.js', 'tokens.json', 'tailwind-theme.css'] as $file) {
+        foreach (['ryr.css', 'ryr.js', 'tokens.json', 'tailwind-theme.css', 'favicon-sgx-gastos.svg', 'favicon-sgx-gastos-180.png'] as $file) {
             $this->assertSame(substr(hash_file('sha256', __DIR__.'/../../dist/'.$file), 0, 12), $this->hash($file), $file);
         }
     }
@@ -63,7 +91,7 @@ class AssetRouteTest extends TestCase
 
     public function test_only_files_of_the_manifest_are_served(): void
     {
-        foreach (['manifest.json', 'missing.css', 'ryr.min.js', 'ryr.php', 'composer.json'] as $file) {
+        foreach (['manifest.json', 'missing.css', 'ryr.min.js', 'ryr.php', 'composer.json', 'favicon-otra-app.svg', 'logo.png', 'favicon-sgx-gastos.svgz'] as $file) {
             $this->get('/ryr-ui/'.$file)->assertNotFound();
         }
     }
@@ -78,11 +106,16 @@ class AssetRouteTest extends TestCase
             '/ryr-ui/dist%2Fryr.css',
             '/ryr-ui/.env',
             '/ryr-ui/ryr.css%00.js',
+            '/ryr-ui/../x.svg',
+            '/ryr-ui/..%2Fx.svg',
+            '/ryr-ui/..%2Fresources%2Ficons%2Ffavicon-sgx-gastos.svg',
+            '/ryr-ui/%2e%2e%2fx.png',
         ] as $url) {
             $this->get($url)->assertNotFound();
         }
         $this->assertFalse(app(AssetManager::class)->has('../composer.json'));
         $this->assertFalse(app(AssetManager::class)->has('dist/ryr.css'));
+        $this->assertFalse(app(AssetManager::class)->has('../x.svg'));
     }
 
     public function test_the_route_sets_no_session_cookie(): void

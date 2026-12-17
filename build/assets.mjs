@@ -1,8 +1,9 @@
 // Asset build: tokens + resources/css -> dist/ryr.css, resources/js -> dist/ryr.js (IIFE, global Ryr),
+// resources/icons/* -> dist/ (as they are),
 // then dist/manifest.json with a content hash per file (the ?id= of the package asset route).
 import * as esbuild from 'esbuild';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
@@ -35,8 +36,13 @@ const jsOut = await esbuild.build({
 const js = jsOut.outputFiles[0].text.replace(/__RYR_VERSION__/g, VERSION);
 writeFileSync(join(DIST, 'ryr.js'), `${BANNER}\n${js}`);
 
+// ---------- icons: copied as they are (build/favicons.mjs renders the PNGs) ----------
+const ICONS = join(ROOT, 'resources', 'icons');
+const icons = readdirSync(ICONS).filter(f => /^[a-z0-9][a-z0-9-]*\.(svg|png)$/.test(f)).sort();
+for (const f of icons) copyFileSync(join(ICONS, f), join(DIST, f));
+
 // ---------- manifest ----------
-const files = ['ryr.css', 'ryr.js', 'tokens.json', 'tailwind-theme.css'];
+const files = ['ryr.css', 'ryr.js', 'tokens.json', 'tailwind-theme.css', ...icons];
 const manifest = { version: VERSION, files: {} };
 const report = [];
 for (const f of files) {

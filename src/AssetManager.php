@@ -23,6 +23,8 @@ class AssetManager
         'css' => 'text/css; charset=utf-8',
         'js' => 'text/javascript; charset=utf-8',
         'json' => 'application/json; charset=utf-8',
+        'svg' => 'image/svg+xml',
+        'png' => 'image/png',
     ];
 
     /** Restores the «Transparencia» choice before the first paint (no flash of glass). */
@@ -107,6 +109,32 @@ class AssetManager
         $src = e($this->url('ryr.js'));
 
         return "<script src=\"{$src}\" defer data-navigate-once{$nonce}></script>";
+    }
+
+    /**
+     * Tab icon and apple-touch-icon of an app whose icons ship in the package
+     * (favicon-{app}.svg and favicon-{app}-180.png in dist/).
+     */
+    public function favicons(string $app): string
+    {
+        if (preg_match('/\A[a-z0-9-]+\z/', $app) !== 1) {
+            throw new RuntimeException("ryr/ui: [{$app}] is not a valid app name (lowercase letters, digits and hyphens).");
+        }
+
+        $svg = "favicon-{$app}.svg";
+        $png = "favicon-{$app}-180.png";
+
+        if (! $this->has($svg) || ! $this->has($png)) {
+            throw new RuntimeException("ryr/ui: [{$app}] has no tab icon in the package.");
+        }
+
+        $icon = e($this->url($svg));
+        $touch = e($this->url($png));
+
+        return <<<HTML
+            <link rel="icon" type="image/svg+xml" href="{$icon}">
+            <link rel="apple-touch-icon" sizes="180x180" href="{$touch}">
+            HTML;
     }
 
     /**

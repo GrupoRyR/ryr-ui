@@ -6,7 +6,11 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## [2.1.2]
 
-Three accessibility findings SGX Gastos measured on 2.1.1 through the real glass (`docs/verificacion-marca-2.md` of `GrupoRyR/sgx-gastos`, 2026-12-17).
+Three accessibility findings SGX Gastos measured on 2.1.1 through the real glass (`docs/verificacion-marca-2.md` of `GrupoRyR/sgx-gastos`, 2026-12-17), and the SGX Gastos tab icon (ticket `20261217-sgx-gastos-005`, offices hub).
+
+### Added
+- SGX Gastos tab icon, `@ryrFavicons('sgx-gastos')`: prints `<link rel="icon" type="image/svg+xml">` for `favicon-sgx-gastos.svg` (the icon the user approved, unchanged) and `<link rel="apple-touch-icon" sizes="180x180">` for `favicon-sgx-gastos-180.png`, both hashed through the asset route. `AssetManager::favicons($app)` accepts only `[a-z0-9-]+` and throws for an app without icons in the package.
+- Asset route: `svg` (`image/svg+xml`, with `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'`) and `png` (`image/png`). `npm run build` copies `resources/icons/*` into `dist/` and the manifest; `node build/favicons.mjs` renders the 180 px PNG from the SVG with the installed Edge.
 
 ### Fixed
 - `<x-ryr::segmented>` under `forced-colors: active`: the label of the selected option (`aria-pressed`, `aria-current="page"` or `"true"`; top bar and phone tab bar, both themes) was hidden behind a solid block. The browser draws a Canvas backplate behind text in forced colours, and the label was set to `HighlightText`, which is the Canvas colour in the usual palettes; without JS the brand fill was dropped too, leaving the label on Canvas. The selected option now opts out (`forced-color-adjust: none`) and paints its own `Highlight` pill with `HighlightText`, with and without JS, and its focus ring is `CanvasText`. The browser smoke test checks it in both themes at 375 and 1280 px, with and without JS.

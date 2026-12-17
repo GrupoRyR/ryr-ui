@@ -5,6 +5,7 @@ namespace Ryr\Ui\Tests\Feature;
 use Illuminate\Foundation\Vite;
 use Ryr\Ui\AssetManager;
 use Ryr\Ui\Tests\TestCase;
+use RuntimeException;
 
 class DirectivesTest extends TestCase
 {
@@ -86,5 +87,38 @@ class DirectivesTest extends TestCase
     public function test_html_attributes_work_without_arguments(): void
     {
         $this->assertStringContainsString('data-brand="neutral"', $this->render('<html @ryrHtmlAttributes()></html>'));
+    }
+
+    public function test_ryr_favicons_prints_the_hashed_tab_icon_and_apple_touch_icon_of_the_app(): void
+    {
+        $html = $this->render("@ryrFavicons('sgx-gastos')");
+        $icon = $this->first($html, '//link[@rel="icon"]');
+        $touch = $this->first($html, '//link[@rel="apple-touch-icon"]');
+
+        $this->assertSame('image/svg+xml', $icon->getAttribute('type'));
+        $this->assertSame('/ryr-ui/favicon-sgx-gastos.svg?id='.$this->hash('favicon-sgx-gastos.svg'), $icon->getAttribute('href'));
+        $this->assertSame('180x180', $touch->getAttribute('sizes'));
+        $this->assertSame('/ryr-ui/favicon-sgx-gastos-180.png?id='.$this->hash('favicon-sgx-gastos-180.png'), $touch->getAttribute('href'));
+        $this->assertSame(2, substr_count($html, '<link'));
+    }
+
+    public function test_favicons_of_an_app_without_icons_throw(): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('ryr/ui: [gestor-cartera] has no tab icon in the package.');
+
+        app(AssetManager::class)->favicons('gestor-cartera');
+    }
+
+    public function test_favicons_reject_a_name_that_is_not_lowercase_letters_digits_and_hyphens(): void
+    {
+        foreach (['../x', 'SGX-Gastos', 'sgx gastos', 'sgx_gastos', '', 'sgx-gastos.svg', "sgx-gastos\n"] as $app) {
+            try {
+                app(AssetManager::class)->favicons($app);
+                $this->fail("[{$app}] was accepted");
+            } catch (RuntimeException $e) {
+                $this->assertStringContainsString('is not a valid app name', $e->getMessage(), $app);
+            }
+        }
     }
 }

@@ -20,6 +20,16 @@
       "hash": "02bbd93b6579",
       "bytes": 2487,
       "gzip": 672
+    },
+    "favicon-sgx-gastos-180.png": {
+      "hash": "9812aaff494d",
+      "bytes": 7009,
+      "gzip": 7005
+    },
+    "favicon-sgx-gastos.svg": {
+      "hash": "709850941480",
+      "bytes": 924,
+      "gzip": 474
     }
   }
 }

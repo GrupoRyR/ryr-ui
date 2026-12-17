@@ -43,6 +43,7 @@ The service provider is auto-discovered. Apps need no Node for the package: `dis
 |---|---|
 | `@ryrStyles` | `<link rel="stylesheet" href="/ryr-ui/ryr.css?id=<hash>" data-navigate-track>` plus a tiny inline script that restores the «Transparencia» choice before the first paint |
 | `@ryrScripts` | `<script src="/ryr-ui/ryr.js?id=<hash>" defer data-navigate-once>` |
+| `@ryrFavicons('sgx-gastos')` | `<link rel="icon" type="image/svg+xml" href="/ryr-ui/favicon-sgx-gastos.svg?id=<hash>">` and `<link rel="apple-touch-icon" sizes="180x180" href="/ryr-ui/favicon-sgx-gastos-180.png?id=<hash>">`. Only apps whose icon ships in the package (today `sgx-gastos`); any other name throws |
 | `@ryrHtmlAttributes($brand, $theme)` | `data-brand="segurex\|derivados\|neutral" data-theme="light\|dark" data-ryr-ui="2.1.1"` |
 
 - CSP: both tags take a nonce: `@ryrStyles(['nonce' => $nonce])`. Without it they use `Vite::cspNonce()` when the app set one.
@@ -51,7 +52,7 @@ The service provider is auto-discovered. Apps need no Node for the package: `dis
 
 ### Asset route
 
-`GET /ryr-ui/{file}?id={hash}` serves only the files listed in `dist/manifest.json` (`ryr.css`, `ryr.js`, `tokens.json`, `tailwind-theme.css`), byte for byte, with `Cache-Control: public, max-age=31536000, immutable` when the id is the current hash (a stale or missing id is revalidated), the right content type, an `ETag` and no session. It works the same on Coolify and on cPanel. Publish `config/ryr-ui.php` (`php artisan vendor:publish --tag=ryr-ui-config`) to change the prefix, the middleware or put a CDN origin in front (`RYR_UI_ASSET_URL`).
+`GET /ryr-ui/{file}?id={hash}` serves only the files listed in `dist/manifest.json` (`ryr.css`, `ryr.js`, `tokens.json`, `tailwind-theme.css` and the app tab icons `favicon-sgx-gastos.svg`, `favicon-sgx-gastos-180.png`), byte for byte, with `Cache-Control: public, max-age=31536000, immutable` when the id is the current hash (a stale or missing id is revalidated), the right content type, an `ETag` and no session. SVG files also get `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'`. It works the same on Coolify and on cPanel. Publish `config/ryr-ui.php` (`php artisan vendor:publish --tag=ryr-ui-config`) to change the prefix, the middleware or put a CDN origin in front (`RYR_UI_ASSET_URL`).
 
 ## Tailwind 4 bridge (optional)
 
