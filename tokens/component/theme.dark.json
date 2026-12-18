@@ -179,5 +179,20 @@
         }
       }
     }
+  },
+  "tabbar": {
+    "bg": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1333,
+          0.1373,
+          0.1569
+        ],
+        "alpha": 0.76
+      },
+      "$description": "Dark tab bar glass: labels keep 4.5:1 over white content beneath (4.99:1). The filter's brightness(.90) does not dim white the same in WebKit, so white counts unfiltered; the shared ctrl glass (.55) gave 2.54:1 there in WebKit (2.1.4)."
+    }
   }
 }

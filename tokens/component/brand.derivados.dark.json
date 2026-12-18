@@ -26,5 +26,20 @@
         "alpha": 0.58
       }
     }
+  },
+  "tabbar": {
+    "bg": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0627,
+          0.1569,
+          0.2824
+        ],
+        "alpha": 0.76
+      },
+      "$description": "SDC dark tab bar glass: the ctrl tint at the tab bar density, 4.82:1 over white content (2.1.4)."
+    }
   }
 }

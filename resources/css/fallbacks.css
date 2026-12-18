@@ -41,7 +41,7 @@
 
 /* ---------- more contrast: 2 px ink edges ---------- */
 @media (prefers-contrast: more) {
-  .ryr-panel, .ryr-ctrl, .ryr-dialog { box-shadow: inset 0 0 0 2px var(--ryr-ink); }
+  .ryr-panel, .ryr-ctrl, .ryr-dialog, .ryr-tabbar.ryr-ctrl { box-shadow: inset 0 0 0 2px var(--ryr-ink); }
   .ryr-input, .ryr-upload__zone { border-color: var(--ryr-ink); }
   .ryr-chip { box-shadow: inset 0 0 0 1.5px var(--ryr-ink); }
 }

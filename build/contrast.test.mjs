@@ -148,6 +148,27 @@ test('regression: the 2.1.2 field edge SGX measured in WebKit fails 3:1', () => 
   assert.ok(ratio(parse('rgb(149 149 149)'), parse('rgb(236 236 235)')) < UI);
 });
 
+// The phone tab bar floats over page content that scrolls beneath it, and its labels (ctrl-ink-2) sit on its glass.
+// Without the lens (WebKit, every touch screen) the blur is too light to hide a black line or a white photo under a
+// label, so the glass alone has to hold 4.5:1 over the worst content: black under a light bar, white under a dark
+// one. White counts as pure white: WebKit does not dim it with the filter's brightness(.90) the way Chromium does
+// (2.1.3 over a white block: 2.54:1 WebKit, 3.00:1 Chromium). SGX Gastos measured 4.06 (light) and 2.76 (dark) in
+// WebKit on 2.1.3.
+for (const [combo, t] of Object.entries(tokens.themes)) {
+  test(`${combo}: tab bar labels keep 4.5:1 over the worst content beneath the glass`, () => {
+    const c = name => parse(t[`--ryr-${name}`].value);
+    const dark = combo.endsWith('/dark');
+    const beneath = dark ? [255, 255, 255, 1] : [0, 0, 0, 1];
+    const r = ratio(c('ctrl-ink-2'), over(c('tabbar-bg'), beneath));
+    assert.ok(r >= TEXT, `ctrl-ink-2 on tabbar-bg over ${dark ? 'white' : 'black'}: ${r.toFixed(2)}:1`);
+  });
+}
+
+test('regression: the 2.1.3 tab bar glass fails over the worst content', () => {
+  assert.ok(ratio(parse('#303237'), over(parse('rgb(255 255 255 / 0.52)'), [0, 0, 0, 1])) < TEXT);
+  assert.ok(ratio(parse('#D6D8DC'), over(parse('rgb(34 35 40 / 0.55)'), [255, 255, 255, 1])) < TEXT);
+});
+
 test('the implied background reproduces the measured ratio', () => {
   const fg = parse('#186237');
   assert.ok(Math.abs(ratio(fg, impliedBackground(fg, 4.41, true)) - 4.41) < 0.01);

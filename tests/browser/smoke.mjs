@@ -29,6 +29,61 @@ const server = createServer((req, res) => {
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}/tests/browser/kitchen-sink.html`;
 
+// Phone tab bar over page content (2.1.4). A block of the worst content sits under the bar: black in light theme,
+// white in dark. (1) The labels, hidden, must keep 4.5:1 against every pixel of the glass behind them (2.1.3: 4.06
+// light and 2.76 dark in WebKit). (2) The bar casts no shadow on the strip between it and the screen edge: that
+// strip, over a plain page-coloured block, is the same with the bar shown and hidden (2.1.3: 3.40:1 text there).
+async function tabbarOverContent(page, theme) {
+  const shotPixels = async clip => page.evaluate(async b64 => {
+    const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+    const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+    return { w: img.width, h: img.height, d: Array.from(g.getImageData(0, 0, img.width, img.height).data) };
+  }, (await page.screenshot({ clip })).toString('base64'));
+  const block = async background => page.evaluate(bg => {
+    document.getElementById('smoke-under-bar')?.remove();
+    document.body.insertAdjacentHTML('beforeend', `<div id="smoke-under-bar" style="position:fixed;left:0;right:0;bottom:0;height:160px;z-index:44;background:${bg}"></div>`);
+    const s = document.createElement('style'); s.id = 'smoke-no-motion'; s.textContent = '*{transition:none!important;animation:none!important}';
+    if (!document.getElementById('smoke-no-motion')) document.head.append(s);
+  }, background);
+  const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  const L = (r, g, b) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+  const out = {};
+
+  await block(theme === 'dark' ? '#FFFFFF' : '#000000');
+  const labels = await page.evaluate(() => [...document.querySelectorAll('.ryr-tabbar .ryr-seg__opt:not([aria-current])')].map(o => {
+    const r = o.querySelector('span').getBoundingClientRect();
+    const fg = getComputedStyle(o).color.match(/[\d.]+/g).map(Number);
+    o.style.color = 'transparent';
+    return { x: Math.floor(r.left), y: Math.floor(r.top), w: Math.ceil(r.width), h: Math.ceil(r.height), fg };
+  }));
+  let worst = Infinity;
+  for (const l of labels) {
+    const fg = l.fg;
+    const img = await shotPixels({ x: l.x, y: l.y, width: l.w, height: l.h });
+    for (let i = 0; i < img.d.length; i += 4) {
+      const a = L(fg[0], fg[1], fg[2]), b = L(img.d[i], img.d[i + 1], img.d[i + 2]);
+      worst = Math.min(worst, (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05));
+    }
+  }
+  await page.evaluate(() => document.querySelectorAll('.ryr-tabbar .ryr-seg__opt').forEach(o => { o.style.color = ''; }));
+  out.tabbarLabelsOverWorstContent = labels.length > 0 && worst >= 4.5;
+
+  await block(theme === 'dark' ? '#1E1F23' : '#F6F6F4');
+  const bar = await page.evaluate(() => { const r = document.querySelector('.ryr-tabbar').getBoundingClientRect(); return { x: Math.max(0, Math.floor(r.left) - 16), y: Math.ceil(r.bottom), w: Math.ceil(r.width) + 32, h: Math.max(1, Math.floor(innerHeight - r.bottom)) }; });
+  const shown = await shotPixels({ x: bar.x, y: bar.y, width: bar.w, height: bar.h });
+  await page.evaluate(() => { document.querySelector('.ryr-tabbar').style.visibility = 'hidden'; });
+  const hidden = await shotPixels({ x: bar.x, y: bar.y, width: bar.w, height: bar.h });
+  await page.evaluate(() => { document.querySelector('.ryr-tabbar').style.visibility = ''; document.getElementById('smoke-under-bar').remove(); });
+  let shift = 1;
+  for (let i = 0; i < shown.d.length; i += 4) {
+    const a = L(shown.d[i], shown.d[i + 1], shown.d[i + 2]), b = L(hidden.d[i], hidden.d[i + 1], hidden.d[i + 2]);
+    shift = Math.max(shift, (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05));
+  }
+  out.tabbarNoShadowOnStrip = shift < 1.02;
+  return out;
+}
+
 const browser = await chromium.launch({ channel: process.env.RYR_BROWSER_CHANNEL || 'msedge' });
 const results = [];
 let failed = false;
@@ -73,6 +128,7 @@ for (const brand of BRANDS) {
         window.scrollTo(0, 0);
         return ok;
       }, width < 700);
+      if (width < 700) Object.assign(checks, await tabbarOverContent(page, theme));
       // Interactions: segmented, toast with undo, dialog open and close, transparency switch.
       await page.click('#seg-periodo [data-value="mes"]');
       checks.segmented = await page.evaluate(() =>

@@ -2,9 +2,9 @@
   "version": "2.1.3",
   "files": {
     "ryr.css": {
-      "hash": "8a919c7b6ee4",
-      "bytes": 76604,
-      "gzip": 9731
+      "hash": "4705ef3ec2d9",
+      "bytes": 77149,
+      "gzip": 9775
     },
     "ryr.js": {
       "hash": "e78f2b7a02ca",
@@ -12,14 +12,14 @@
       "gzip": 15231
     },
     "tokens.json": {
-      "hash": "dc4de95d8edc",
-      "bytes": 44620,
-      "gzip": 3168
+      "hash": "231c5339a2dd",
+      "bytes": 45235,
+      "gzip": 3197
     },
     "tailwind-theme.css": {
-      "hash": "58d305e620de",
-      "bytes": 2487,
-      "gzip": 672
+      "hash": "29a20c5aa1a2",
+      "bytes": 2534,
+      "gzip": 681
     },
     "favicon-sgx-gastos-180.png": {
       "hash": "9812aaff494d",
