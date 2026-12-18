@@ -39,6 +39,19 @@
           "raw": true
         }
       }
+    },
+    "bg": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          1,
+          1
+        ],
+        "alpha": 0.62
+      },
+      "$description": "Glass of the phone tab bar, which page content scrolls beneath. Dense enough that its labels (ctrl-ink-2) keep 4.5:1 over any content, black included (4.79:1); the shared ctrl glass (.52) gave 3.46:1 there and 4.06:1 in WebKit over a chip ring under prefers-contrast: more (2.1.4)."
     }
   }
 }

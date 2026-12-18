@@ -4,11 +4,26 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [2.1.4] - 2026-12-18
+
+Two contrast findings around the phone tab bar (`<x-slot:tabbar>` of `<x-ryr::shell>`, under 700 px) that SGX Gastos measured on 2.1.3 (ticket `20261218-sgx-gastos-008`, offices hub).
+
+### Fixed
+- Tab bar labels over content scrolling beneath the bar: SGX measured 4.06:1 (light) and 2.76:1 (dark) in WebKit under `prefers-contrast: more`, and 4.27:1 in WebKit dark without it. Cause: the labels sit on the shared control glass (white at 52 % light, 34 35 40 at 55 % dark), and without the lens (WebKit, every touch screen) its 3 px blur does not hide a dark line or a light photo beneath a label. Under more contrast the chips' 1.5 px ink ring is such a line: in the kitchen sink it put 4.06:1 under «Solicitudes» in WebKit, and 10.96:1 with that ring removed. The tab bar now has its own glass, `--ryr-tabbar-bg` (white at 62 % light, 76 % dark), which keeps the labels at 4.5:1 or more over any content: black under a light bar (4.79:1 in Chromium and WebKit) or white under a dark one (4.99:1 computed; white counts unfiltered because WebKit does not dim it with the glass filter's `brightness(.90)`: on 2.1.3 a white block gave 2.54:1 in WebKit and 3.00:1 in Chromium).
+- Page text in the strip between the tab bar and the screen edge, light theme: SGX measured «Sin comprobante» at 3.96:1 (Chromium) and 3.95:1 (WebKit), and dark field edges at 3.47:1 there. Cause: the bar's drop shadow (`--ryr-elevation`, 12 px down, 32 px blur) falls on that strip. In the kitchen sink a status pill there went from 4.78:1 to 3.40:1 (WebKit) and 3.59:1 (Chromium) with the shadow and back to 4.78:1 without it, the same as with no bar. The tab bar casts no drop shadow now; it keeps its rim highlights, and the 2 px ink edge under `prefers-contrast: more`. The shell already reserved the bar's height plus the safe area at the end of the page; that was not the cause.
+- Build contrast test: tab bar labels on `tabbar-bg` over the worst content in every brand and theme, and the 2.1.3 glass as a failing regression case. Browser smoke test at 375 px: labels over a black (light) or white (dark) block under the bar, and the strip under the bar unchanged by the bar.
+
+### Changed
+- What apps see on phones: the tab bar is less see-through and has no drop shadow. Its size and position do not change.
+
 ## [2.1.3] - 2026-12-17
 
 ### Fixed
 - Field edge in light theme still under 3:1 on 2.1.2 (SGX Gastos re-measurement through the glass: WebKit 2.51–2.60 on 8 of 13 «Nuevo gasto» fields, Chromium 2.77 on one field at 375 px; rendered border about `rgb(149)` on `rgb(236 236 235)`). Cause: browsers paint a 1.5 px border as one device pixel at 1x, and a field on a fractional position (composited glass, scroll) spreads that pixel over two at about half strength. On the kitchen sink at a half-pixel offset the 2.1.2 edge drops to 2.23 (Chromium) and 1.99 (WebKit), and no colour fixes that alone: even `#303237` stays at 2.56. Fields and the upload zone now have a 2 px edge (`--ryr-field-edge-width`), which always keeps one pixel fully covered, and light `--ryr-field-edge` is the opaque `gray.600` `#5E6168` (5.25:1 on `rgb(236 236 235)`, 6.20:1 on `#FFFFFF`; 5.44:1 measured in Chromium and WebKit at every sub-pixel offset). Dark keeps its colour (ink at 60 %): with 2 px it measures 6.34:1 or more at every offset, where 1.5 px fell to 2.72 in Chromium at a half-pixel offset.
 - Build contrast test: the SGX 2.1.2 pair (`rgb(149)` on `rgb(236 236 235)`, 2.53:1) as a regression case, the light edge opaque and at least 3.3:1 on `rgb(236 236 235)` and `#FFFFFF`, and the edge width at least 2 px. The browser smoke test checks the computed 2 px edge in every brand and theme.
+
+### Changed
+- Correction, noted in 2.1.4: the 2 px field edge made text fields and lists 2 px taller (42.5 to 44.5 px, measured by SGX Gastos), because engines had laid out the old 1.5 px edge as 1 px. Text areas, widths and left edges did not change.
 
 ### Known gaps
 - Not re-measured through the real glass in SGX Gastos yet; the numbers above are the kitchen sink at sub-pixel offsets plus the token checks.
