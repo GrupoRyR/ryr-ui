@@ -4,6 +4,23 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+Designs for 2.2.0, waiting for the user's yes in the gallery (`tests/browser/gallery.html`). Tickets `20261214-sgx-gastos-004` (items 1b and 2), `20261211-gestor-contabilidad-037` and `20261221-gestor-contabilidad-086` (items 1 and 2) in the offices hub.
+
+### Added
+- `<x-ryr::theme-toggle>`: sun / moon button, saved in the browser (`ryr:tema`, the 1.9 `g-theme` is read too) and optionally per user (`action`, a POST with the CSRF token). `Ryr.theme.get()` / `set()`, event `ryr-theme-change`.
+- `<x-ryr::menu>`, `menu.item`, `menu.heading`, `menu.separator`: native popover with a frame and one backing, anchored to its button (`placement` `end`, `start`, `up`), closed after a choice.
+- `<x-ryr::timeline>`, `timeline.round`, `timeline.event`: rounds of events in an ordered list, newest round open, Bogotá times, status pill per event, reason, substitute, note and rule. `Ryr\Ui\Support\Timeline`.
+- `<x-ryr::sheet>`: side panel on desktop and bottom sheet on phones, modal or not, deep link (`?item=`), sticky footer, focus to the title and back to the opener, a dialog on top, Livewire-safe (`wire:ignore.self`). Openers reuse `data-ryr-open`, with `data-ryr-item`.
+- `<x-ryr::company-switch>`: the top bar's company switch, one POST form per company, brand marks on white discs, the Neutral «Todas» option with a layers glyph, marks only on phones. `Ryr\Ui\Support\CompanySwitch`.
+- Icons `layers` and `logout`.
+- Review gallery `tests/browser/gallery.blade.php` (rendered by `composer kitchen-sink`) and its browser smoke checks: 3 brands x 2 themes x 375 / 1280 px, axe with the sheet closed and open.
+
+### Changed
+- `@ryrStyles`: the inline anti-flash script also restores the stored theme when the server printed none.
+
+### Fixed
+- A `[popover]` with `.ryr-ctrl` or `.ryr-panel` is `position: fixed` again and hidden while closed. On a scrolled page such a menu opened off-screen (SGX Gastos measured -1346 px after scrolling 2000 px), and `.ryr-panel` showed a closed popover.
+
 ## [2.1.4] - 2026-12-18
 
 Two contrast findings around the phone tab bar (`<x-slot:tabbar>` of `<x-ryr::shell>`, under 700 px) that SGX Gastos measured on 2.1.3 (ticket `20261218-sgx-gastos-008`, offices hub).

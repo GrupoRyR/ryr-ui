@@ -41,7 +41,7 @@ The service provider is auto-discovered. Apps need no Node for the package: `dis
 
 | Directive | Output |
 |---|---|
-| `@ryrStyles` | `<link rel="stylesheet" href="/ryr-ui/ryr.css?id=<hash>" data-navigate-track>` plus a tiny inline script that restores the «Transparencia» choice before the first paint |
+| `@ryrStyles` | `<link rel="stylesheet" href="/ryr-ui/ryr.css?id=<hash>" data-navigate-track>` plus a tiny inline script that restores the «Transparencia» choice and the theme chosen with `theme-toggle` before the first paint |
 | `@ryrScripts` | `<script src="/ryr-ui/ryr.js?id=<hash>" defer data-navigate-once>` |
 | `@ryrFavicons('sgx-gastos')` | `<link rel="icon" type="image/svg+xml" href="/ryr-ui/favicon-sgx-gastos.svg?id=<hash>">` and `<link rel="apple-touch-icon" sizes="180x180" href="/ryr-ui/favicon-sgx-gastos-180.png?id=<hash>">`. Only apps whose icon ships in the package (today `sgx-gastos`); any other name throws |
 | `@ryrHtmlAttributes($brand, $theme)` | `data-brand="segurex\|derivados\|neutral" data-theme="light\|dark" data-ryr-ui="2.1.4"` |
@@ -96,6 +96,11 @@ All are anonymous Blade components under `x-ryr::`. Props follow Flux: `variant`
 | `upload` | `<x-ryr::upload name="soportes[]" label="Soporte" />` (see below) |
 | `bulk-progress` | `<x-ryr::bulk-progress :run="$envio" :per-minute="25" poll="{{ route('cobro.envios.estado', $envio) }}" retry="{{ route('cobro.envios.reintentar', $envio) }}" />` (see below) |
 | `viewer` | `<x-ryr::viewer :files="$soporte->archivos" label="Archivos del soporte #1041" summary="Ferretería El Ejemplo S.A.S. · $ 7.599.750 · pagado el 4 dic 2026" />` (see below) |
+| `theme-toggle` | `<x-ryr::theme-toggle />` in the top bar; `action="{{ route('perfil.tema') }}"` also saves it per user (see below) |
+| `menu` | `<x-ryr::button icon="user" label="Cuenta" popovertarget="cuenta" />` + `<x-ryr::menu id="cuenta" label="Cuenta"><x-ryr::menu.item href="/perfil" icon="user">Mi perfil</x-ryr::menu.item></x-ryr::menu>` (see below) |
+| `timeline` | `<x-ryr::timeline label="Historial de AP-1042" :rounds="$item->timeline()" />` (see below) |
+| `sheet` | `<x-ryr::sheet id="item" :title="$item?->code" deep-link="item" :open="$item !== null">…<x-slot:footer>…</x-slot:footer></x-ryr::sheet>` (see below) |
+| `company-switch` | `<x-ryr::company-switch :companies="$empresas" />` in the top bar (see below) |
 | `icon` | `<x-ryr::icon name="check" />`; names in `src/Support/Icons.php` |
 
 ### Forms and errors
@@ -133,6 +138,48 @@ Validate again on the server: `'soportes.*' => 'file|mimes:jpg,jpeg,png,pdf|max:
 - JS: `el.ryrViewer.go(i)` or `Ryr.instance(el, 'viewer').go(i)`; every file shown fires `ryr-viewer-change` (`event.detail = { index, name }`).
 - URLs: sign them when the panel opens, never in the list: `Storage::disk('r2')->temporaryUrl($path, now()->addMinutes(5), ['ResponseContentDisposition' => 'inline'])` for `url`, and `attachment` for `download`.
 - CSP: allow the storage host (the R2 bucket endpoint or its custom domain) in `img-src` for photos and in `object-src` for PDFs, plus `frame-src`, which Chromium's built-in PDF viewer needs. With `object-src 'none'` a PDF shows only its download link.
+
+### Theme toggle
+
+`<x-ryr::theme-toggle />` is the sun / moon button of the top bar. Its icon and label say what a click does («Cambiar a modo oscuro» / «Cambiar a modo claro»). The choice is saved in the browser (`ryr:tema`; the 1.9 key `g-theme` is read too) and `@ryrStyles` restores it before the first paint, so the page never flashes the other theme. Without a choice the page follows the operating system; without JS the button stays hidden.
+
+- Per user: `action="{{ route('perfil.tema') }}"` also POSTs `theme=light|dark` with the CSRF token (`X-CSRF-TOKEN`). The app saves it and prints it with `@ryrHtmlAttributes($brand, $user->theme)`: a theme the server prints wins over the browser's. A failed save shows a warning toast and keeps the browser's choice.
+- JS: `Ryr.theme.get()`, `Ryr.theme.set('dark')`; every change fires `ryr-theme-change` (`event.detail = { theme }`) on `<html>`.
+
+### Menu
+
+`<x-ryr::menu>` is a native popover (`popover="auto"`) with a frame and one backing. Any button with `popovertarget="<id>"` opens it; Esc and a click outside close it and focus returns to that button, without JS. It is a labelled group of links and buttons in the Tab order, not an ARIA menu (no arrow keys), so its button needs no `aria-haspopup`.
+
+- Items: `<x-ryr::menu.item href="…" icon="…">` (a link; `:current="true"`), or a button (`type="submit"` inside a form, for «Cerrar sesión»); `variant="danger"`; `data-keep-open` keeps the menu open after a click. `<x-ryr::menu.heading>` and `<x-ryr::menu.separator />` organise it; any other content (checkboxes, a switch) goes in the slot.
+- `placement="end"` (default, right edges aligned under its button), `"start"`, or `"up"` (above the button: the phone tab bar's «Más»). With JS it opens next to its button, flips above when there is no room below and follows the page while it scrolls; without JS it opens under the top bar on the right.
+- Fixed in 2.2.0 for any app markup: a `[popover]` that also carries `.ryr-ctrl` or `.ryr-panel` stays `position: fixed` and hidden while closed (`.ryr-ctrl { position: relative }` and `.ryr-panel { display: grid }` used to win).
+
+### Timeline
+
+`<x-ryr::timeline>` shows what happened to an item, in order, inside its detail: an ordered list of rounds (oldest first), each a native `<details>` with an ordered list of events (oldest first). No JS.
+
+- `:rounds`: a list of rounds, each a list of events or `['result' => …, 'events' => […]]`. Events are arrays, `Arrayable` or objects with snake_case keys: `at` (Carbon, `DateTimeInterface` or ISO string), `person`, `on_behalf_of` («en reemplazo de …»), `action`, `status`, `status_label`, `reason` (the app requires it for `returned` and `rejected`), `note`, `rule`, `rule_version`. The shortcut opens the newest round and writes «4 eventos · 2–3 dic» in each summary.
+- `status`: `received`, `resubmitted`, `step`, `approved`, `returned`, `rejected`, `withdrawn`, `delivered`, `retrying`, `failed` (word, icon and tone of `<x-ryr::status>`). A round's result is its last decisive event (`approved`, `returned`, `rejected`, `withdrawn`), or «En curso».
+- Times print in Bogotá time («11 dic 2026, 3:42 p. m.», `<time datetime>` with `-05:00`) whatever the device says; `timezone="…"` changes it.
+- Composed form: `<x-ryr::timeline.round :number="1" result="returned" meta="…" :open="false">` with `<x-ryr::timeline.event …>` inside.
+- Livewire 4: each `<details>` carries `wire:ignore.self`, so a morph updates the events without closing the round the person opened.
+
+### Sheet
+
+`<x-ryr::sheet>` opens an item's detail without leaving the list: a 600 px panel from the right on desktop (`width="720"` changes it), a bottom sheet up to 92 % high on phones (`tall`: always that height). Header with the title and «Cerrar», free content, and a `footer` slot that sticks to the bottom for the decision buttons.
+
+- Native `<dialog>`: Esc and «Cerrar» close it, a tap outside closes the modal one, focus moves to the title and returns to what opened it. `modal="always"` (default: focus stays inside) or `"auto"` (non-modal on desktop: the list stays usable). Phones are always modal.
+- Open it from a row: `<a href="?item=AP-1042" data-ryr-open="item" data-ryr-item="AP-1042">` (Ctrl + click still opens a new tab), or `el.ryrSheet.open('AP-1042', opener)`. A `<x-ryr::dialog>` (the reason to return) can open on top; Esc closes it first.
+- `deep-link="item"`: the open item lives in the address (`?item=AP-1042`, written with `replaceState`, so Back leaves the page) and leaves it on close. The server renders the sheet open when `?item=` comes (`:open`); without JS «Cerrar» is a link to `close-url`. `?item=` without an open sheet fires `ryr-sheet-missing` (`{ id }`, cancelable) and the address is cleaned.
+- Events: `ryr-sheet-open` (`{ id }`), `ryr-sheet-close` (cancelable: `preventDefault()` keeps focus where the app put it, for example on the row that took the closed one's place).
+- Livewire 4: the `<dialog>` carries `wire:ignore.self`, so a morph keeps it open while its content updates. Keep the item in the URL with `#[Url(as: 'item', history: false)] public ?string $item = null;` and set it from `ryr-sheet-open` / `ryr-sheet-close`.
+
+### Company switch
+
+`<x-ryr::company-switch :companies="…" />` goes in the top bar, only for people with 2 or more companies (with fewer options it renders nothing). Each company: `brand` (`segurex`, `derivados`, `neutral`; aliases `sgx`, `sdc`, `all`), `name` (defaults Segurex, SDC, Todas), `action` (the POST URL that switches the session) and `active`. Each option is a form that POSTs with the CSRF token and reloads the session, never a colour change in the browser only.
+
+- The active option is the selected pill in the page's brand: print `data-brand` of the active company with `@ryrHtmlAttributes`; «Todas» is `neutral`.
+- Each option shows its mark on a small white disc and the name; «Todas» has no company mark, a neutral layers glyph instead. Phones show the marks only; the name stays the accessible name. Up to 3 options.
 
 ### JavaScript
 
@@ -182,7 +229,7 @@ Each app pins `^2.x` and commits its `composer.lock`. A new version reaches an a
 
 ## Not in the package yet
 
-Sheet and side panel, company switch, sign-in with the background carousel, the page for third parties, mail components, the bulk action bar, the command palette, Lighthouse CI, Playwright screenshot baselines per component, the full 12-step colour scales, and the through-glass contrast measurement of the components the gallery did not measure (see CHANGELOG).
+Sign-in with the background carousel and the footer strip (2.3.0), the theme-color helper (2.3.0), a company switch for 4 or more companies, the page for third parties, mail components, the bulk action bar, the command palette, Lighthouse CI, Playwright screenshot baselines per component, the full 12-step colour scales, and the through-glass contrast measurement of the components the gallery did not measure (see CHANGELOG).
 
 ## A component an app needs and the package does not have
 
