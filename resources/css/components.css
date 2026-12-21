@@ -399,6 +399,187 @@ select.ryr-input {
   .ryr-upload__drag { display: none; }
 }
 
+/* ---------- theme toggle: sun / moon, the icon shows what a click switches to ---------- */
+/* Hidden until its script runs: without JS the page follows the operating system and the button would do nothing. */
+.ryr-theme-toggle[hidden] { display: none; }
+.ryr-theme-toggle__sun { display: none; }
+:root[data-theme='dark'] .ryr-theme-toggle__sun { display: block; }
+:root[data-theme='dark'] .ryr-theme-toggle__moon { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .ryr-theme-toggle__sun { display: block; }
+  :root:not([data-theme]) .ryr-theme-toggle__moon { display: none; }
+}
+
+/* ---------- menu: native popover, frame + one backing, radius.l, opens scale .94 -> 1 ---------- */
+/* Without JS it opens under the top bar on the right (or above the tab bar with placement="up"); the script anchors
+   it to the button that opened it. Esc and a click outside close it natively. */
+.ryr-menu {
+  margin: 0; border: 0; color: var(--ryr-ink);
+  inset: 76px 12px auto auto; width: max-content; min-width: 220px; max-width: min(360px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px); overflow: auto; overscroll-behavior: contain;
+  border-radius: var(--ryr-radius-l); gap: 0;
+  opacity: 0; scale: .94; transform-origin: top right;
+  transition: opacity var(--ryr-duration-quick) var(--ryr-ease-out), scale var(--ryr-duration-base) var(--ryr-ease-spring),
+              overlay var(--ryr-duration-base) allow-discrete, display var(--ryr-duration-base) allow-discrete;
+}
+.ryr-menu:popover-open { opacity: 1; scale: 1; }
+@starting-style { .ryr-menu:popover-open { opacity: 0; scale: .94; } }
+.ryr-menu--start { inset: 76px auto auto 12px; transform-origin: top left; }
+.ryr-menu--up { inset: auto 12px calc(var(--ryr-tabbar-bottom) + var(--ryr-tabbar-height) + 12px) auto; transform-origin: bottom right; }
+.ryr-menu[data-side='top'] { transform-origin: bottom right; }
+.ryr-menu--start[data-side='top'] { transform-origin: bottom left; }
+.ryr-menu > .ryr-backing { display: grid; gap: 2px; padding: 6px; }
+.ryr-menu form { display: contents; }
+.ryr-menu__item {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 8px 12px; margin: 0;
+  border: 0; border-radius: var(--ryr-radius-s); background: none; color: inherit; cursor: pointer;
+  font: inherit; font-size: .92rem; text-align: left; text-decoration: none;
+  transition: background var(--ryr-duration-quick) var(--ryr-ease-out);
+}
+.ryr-menu__item svg { width: 18px; height: 18px; flex: none; color: var(--ryr-ink-2); }
+/* Neutral hover: the company colour is not a hover colour. */
+.ryr-menu__item:hover { background: color-mix(in oklab, var(--ryr-ink), transparent 92%); }
+.ryr-menu__item:active { opacity: .72; }
+.ryr-menu__item[aria-current='page'], .ryr-menu__item[aria-current='true'] { font-weight: 700; }
+.ryr-menu__item--danger, .ryr-menu__item--danger svg { color: var(--ryr-crit); }
+.ryr-menu__heading { padding: 6px 12px 2px; font-size: .8rem; font-weight: 700; color: var(--ryr-ink-2); }
+.ryr-menu__separator { height: 1px; margin: 4px 6px; border: 0; background: var(--ryr-border); }
+
+/* ---------- timeline: an ordered list of rounds, each an ordered list of events (no JS: <details>) ---------- */
+/* The rail and the dots are decoration (aria-hidden); the status is always the pill, icon + word. Long reasons wrap
+   anywhere and are never cut; date and time stay together. No new colour: inks, status colours and the border. */
+.ryr-timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; min-width: 0; }
+.ryr-timeline__details { border-radius: var(--ryr-radius-m); box-shadow: inset 0 0 0 1px var(--ryr-border); }
+.ryr-timeline__summary {
+  list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 44px; padding: 8px 12px;
+  border-radius: var(--ryr-radius-m); cursor: pointer; transition: background var(--ryr-duration-quick) var(--ryr-ease-out);
+}
+.ryr-timeline__summary::-webkit-details-marker { display: none; }
+.ryr-timeline__summary:hover { background: color-mix(in oklab, var(--ryr-ink), transparent 95%); }
+.ryr-timeline__chevron { width: 16px; height: 16px; flex: none; color: var(--ryr-ink-2); transition: rotate var(--ryr-duration-quick) var(--ryr-ease-out); }
+.ryr-timeline__details[open] > .ryr-timeline__summary .ryr-timeline__chevron { rotate: 90deg; }
+.ryr-timeline__title { font-weight: 700; }
+.ryr-timeline__meta { flex: 1 1 8em; min-width: 0; font-size: .84rem; color: var(--ryr-ink-2); }
+.ryr-timeline__events { list-style: none; margin: 0; padding: 4px 12px 12px; display: grid; }
+.ryr-timeline__event { position: relative; display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 10px; padding-bottom: 14px; }
+.ryr-timeline__event:last-child { padding-bottom: 2px; }
+.ryr-timeline__event::before { content: ''; position: absolute; left: 9px; top: 20px; bottom: 0; width: 2px; border-radius: 1px; background: var(--ryr-border); }
+.ryr-timeline__event:last-child::before { display: none; }
+.ryr-timeline__dot { width: 12px; height: 12px; margin: 5px 4px 0; border-radius: 50%; color: var(--ryr-ink-2); background: var(--ryr-backing); box-shadow: inset 0 0 0 2.5px currentColor; }
+.ryr-timeline__event[data-tone='ok'] .ryr-timeline__dot { color: var(--ryr-ok); }
+.ryr-timeline__event[data-tone='warn'] .ryr-timeline__dot { color: var(--ryr-warn); }
+.ryr-timeline__event[data-tone='crit'] .ryr-timeline__dot { color: var(--ryr-crit); }
+.ryr-timeline__body { min-width: 0; display: grid; gap: 4px; }
+.ryr-timeline__row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.ryr-timeline__action { font-weight: 700; overflow-wrap: anywhere; }
+.ryr-timeline__by, .ryr-timeline__note { font-size: .84rem; color: var(--ryr-ink-2); overflow-wrap: anywhere; }
+.ryr-timeline__person { color: var(--ryr-ink); font-weight: 700; }
+.ryr-timeline__by time { white-space: nowrap; }
+.ryr-timeline__reason { margin-top: 2px; padding: 8px 12px; border-radius: var(--ryr-radius-s); background: color-mix(in oklab, var(--ryr-ink), transparent 94%); font-size: .9rem; overflow-wrap: anywhere; white-space: pre-line; }
+.ryr-timeline__reason-label { display: block; font-size: .78rem; font-weight: 700; color: var(--ryr-ink-2); }
+.ryr-timeline__rule { justify-self: start; max-width: 100%; padding: 2px 10px; border-radius: var(--ryr-radius-pill); box-shadow: inset 0 0 0 1px var(--ryr-border); font-size: .8rem; color: var(--ryr-ink-2); overflow-wrap: anywhere; }
+@media (forced-colors: active) { .ryr-timeline__dot { box-shadow: none; border: 2px solid CanvasText; } .ryr-timeline__event::before { background: CanvasText; } }
+
+/* ---------- sheet: side panel from the right on desktop, bottom sheet on phones ---------- */
+/* The glass lives on ::before, never on the <dialog>: Chromium painted a stale blurred copy of the backdrop over the
+   content when a PDF <object> scrolled inside an element with its own backdrop-filter (gallery, seventh round).
+   The content scrolls on the backing; the header and the footer slot stick on the same dense colour. */
+.ryr-sheet {
+  --ryr-sheet-glass: var(--ryr-frame-bg);
+  --ryr-sheet-filter: var(--ryr-frame-filter);
+  position: fixed; z-index: 55; margin: 0; border: 0; padding: var(--ryr-frame-pad); color: var(--ryr-ink);
+  background: transparent; isolation: isolate; overflow: visible;
+  border-radius: var(--ryr-radius-xl);
+  box-shadow: var(--ryr-ctrl-edge), var(--ryr-dialog-shadow);
+  transition: translate var(--ryr-duration-sheet) var(--ryr-ease-out), opacity var(--ryr-duration-fade) linear,
+              overlay var(--ryr-duration-sheet) allow-discrete, display var(--ryr-duration-sheet) allow-discrete;
+}
+.ryr-sheet::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: var(--ryr-sheet-glass);
+  -webkit-backdrop-filter: var(--ryr-sheet-filter); backdrop-filter: var(--ryr-sheet-filter);
+  box-shadow: var(--ryr-sheet-line, none);
+}
+:root.lente-ok .ryr-sheet { --ryr-sheet-filter: url(#ryr-lens) var(--ryr-frame-filter); }
+@media (pointer: coarse) { .ryr-sheet, :root.lente-ok .ryr-sheet { --ryr-sheet-filter: var(--ryr-frame-filter-touch); } }
+.ryr-sheet[open] { display: flex; flex-direction: column; }
+.ryr-sheet::backdrop { background: rgb(10 10 14 / 0); transition: background var(--ryr-duration-base) var(--ryr-ease-out), overlay var(--ryr-duration-base) allow-discrete, display var(--ryr-duration-base) allow-discrete; }
+.ryr-sheet[open]::backdrop { background: var(--ryr-dialog-backdrop, rgb(10 10 14 / .35)); }
+@starting-style { .ryr-sheet[open]::backdrop { background: rgb(10 10 14 / 0); } }
+.ryr-sheet [hidden] { display: none !important; }
+.ryr-sheet__body {
+  flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0;
+  overflow: auto; overscroll-behavior: contain; border-radius: calc(var(--ryr-radius-xl) - var(--ryr-frame-pad));
+}
+/* Two layers of the backing colour make the sticky parts nearly opaque: a white PDF scrolling under a dark footer
+   must not show through. */
+.ryr-sheet__head, .ryr-sheet__foot { position: sticky; z-index: 2; background: linear-gradient(var(--ryr-backing), var(--ryr-backing)), var(--ryr-backing); }
+.ryr-sheet__head { top: 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 12px 12px 20px; }
+.ryr-sheet__title { min-width: 0; display: grid; gap: 2px; padding-top: 6px; }
+.ryr-sheet__title h2 { overflow-wrap: anywhere; }
+.ryr-sheet__title h2:focus { outline: none; }
+.ryr-sheet__title h2:focus-visible { outline: 2px solid var(--ryr-focus); outline-offset: 2px; }
+.ryr-sheet__subtitle { font-size: .87rem; color: var(--ryr-ink-2); overflow-wrap: anywhere; }
+.ryr-sheet__content { display: grid; gap: 16px; align-content: start; min-width: 0; padding: 2px 20px 20px; }
+.ryr-sheet__foot {
+  bottom: 0; margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px;
+  padding: 12px 20px 16px; box-shadow: 0 -1px 0 var(--ryr-border);
+}
+.ryr-sheet__handle { display: none; }
+@media (min-width: 700px) {
+  .ryr-sheet {
+    inset: 12px 12px 12px auto; width: var(--ryr-sheet-width, 600px); max-width: calc(100% - 24px); height: auto; max-height: none;
+    translate: calc(100% + 24px) 0;
+  }
+  .ryr-sheet[open] { translate: 0 0; }
+  @starting-style { .ryr-sheet[open] { translate: calc(100% + 24px) 0; } }
+  /* A non-modal panel leaves the page usable: toasts move to its left (default width). */
+  :root:has(.ryr-sheet[open]:not(:modal)) .ryr-toasts { right: 630px; }
+}
+@media (max-width: 699px) {
+  .ryr-sheet {
+    inset: auto 0 0 0; width: 100%; max-width: 100%; height: auto; max-height: 92dvh;
+    border-radius: var(--ryr-radius-xl) var(--ryr-radius-xl) 0 0;
+    padding-bottom: calc(var(--ryr-frame-pad) + env(safe-area-inset-bottom, 0px));
+    translate: 0 100%;
+  }
+  /* Long content (a viewer, a timeline): the sheet takes its full height at once instead of growing as files load. */
+  .ryr-sheet--tall { height: 92dvh; }
+  .ryr-sheet[open] { translate: 0 0; }
+  @starting-style { .ryr-sheet[open] { translate: 0 100%; } }
+  .ryr-sheet__body { border-radius: calc(var(--ryr-radius-xl) - var(--ryr-frame-pad)) calc(var(--ryr-radius-xl) - var(--ryr-frame-pad)) var(--ryr-radius-m) var(--ryr-radius-m); }
+  .ryr-sheet__handle { display: block; flex: none; width: 40px; height: 5px; margin: 8px auto 0; border-radius: 3px; background: var(--ryr-ink-3); opacity: .5; }
+  .ryr-sheet__head { padding: 6px 8px 10px 16px; }
+  .ryr-sheet__content { padding: 2px 16px 16px; }
+  .ryr-sheet__foot { padding: 10px 16px 14px; }
+  .ryr-sheet__foot .ryr-btn { flex: 1; }
+}
+
+/* ---------- company switch: the top bar's segmented control, one POST form per company ---------- */
+/* No glass of its own (the top bar already is glass). Each mark sits on a small white disc, so the orange «E» and
+   the blue rhombus keep their colours on the selected pill and in the dark theme. «Todas» (Neutral) has no company
+   mark: a neutral two-layer glyph in grey on the same disc. */
+.ryr-company { display: flex; align-items: center; flex: none; min-width: 0; }
+.ryr-company__seg { padding: 3px; }
+.ryr-company__form { display: contents; }
+.ryr-company__opt { gap: 7px; padding: 4px 14px 4px 4px; font-size: .88rem; }
+.ryr-company__disc {
+  display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; flex: none;
+  background: #FFFFFF; box-shadow: inset 0 0 0 1px rgb(23 25 28 / .14); color: var(--ryr-color-gray-700);
+}
+.ryr-company__disc svg { display: block; }
+.ryr-company__disc .ryr-icon { width: 16px; height: 16px; }
+:root[data-theme='dark'] .ryr-company__disc { background: rgb(255 255 255 / .94); box-shadow: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .ryr-company__disc { background: rgb(255 255 255 / .94); box-shadow: none; } }
+/* Phones: marks only; each name stays the button's accessible name. */
+@media (max-width: 699px) {
+  .ryr-company__opt { justify-content: center; min-width: 40px; min-height: 40px; padding: 0; }
+  .ryr-company__name { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ryr-company__disc { width: 28px; height: 28px; }
+}
+@media (max-width: 699px) and (pointer: coarse) { .ryr-company__opt { min-width: 44px; min-height: 44px; } }
+@media (forced-colors: active) { .ryr-company__disc { forced-color-adjust: none; } }
+
 /* ---------- touch: 44 px targets, 16 px inputs (no iOS zoom) ---------- */
 @media (pointer: coarse) {
   .ryr-btn { min-height: 44px; }
@@ -410,4 +591,5 @@ select.ryr-input {
   .ryr-toast .ryr-btn { min-height: 44px; }
   .ryr-toast .ryr-btn--icon { width: 44px; }
   .ryr-file__actions .ryr-btn { min-height: 44px; min-width: 44px; }
+  .ryr-menu__item { min-height: 44px; }
 }

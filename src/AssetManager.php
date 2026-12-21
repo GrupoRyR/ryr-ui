@@ -27,8 +27,12 @@ class AssetManager
         'png' => 'image/png',
     ];
 
-    /** Restores the «Transparencia» choice before the first paint (no flash of glass). */
-    private const ANTI_FLASH = "try{if(localStorage.getItem('ryr:transparencia')==='reducida')document.documentElement.dataset.transparencia='reducida'}catch(e){}";
+    /**
+     * Runs before the first paint: restores the «Transparencia» choice (no flash of glass) and the theme chosen with
+     * <x-ryr::theme-toggle> (no flash of the other theme). A theme the server printed (@ryrHtmlAttributes with
+     * $theme) wins; without a stored choice the page follows the operating system. «g-theme» is the 1.9 key.
+     */
+    private const ANTI_FLASH = "try{var d=document.documentElement,s=localStorage,t=s.getItem('ryr:tema')||s.getItem('g-theme');if(s.getItem('ryr:transparencia')==='reducida')d.dataset.transparencia='reducida';if((t==='light'||t==='dark')&&!d.hasAttribute('data-theme'))d.dataset.theme=t}catch(e){}";
 
     private ?array $manifest = null;
 
