@@ -164,6 +164,7 @@
             <h2 id="h-empresa">1. Cambio de empresa</h2>
             <p class="g-note">Está en la barra de arriba. Solo lo ve quien trabaja para 2 o más empresas. Cada opción es un formulario que envía la elección al servidor con su llave de seguridad y recarga la sesión; nunca cambia solo el color en el navegador. La opción elegida es la píldora del color de la empresa. «Todas» es la vista Neutral, de las dos empresas a la vez, y no lleva marca de empresa. En el celular quedan solo las marcas; el nombre lo sigue leyendo el lector de pantalla.</p>
             <p class="g-note"><strong>Solo en la galería:</strong> elegir otra empresa recarga esta página con su color, para que veas cómo queda.</p>
+            <p class="g-note"><strong>Frente al diseño aprobado el 2026-12-04</strong> (cuarta ronda, selector de «Multiempresa»): igual en marcas sobre disco blanco, píldora del color de la empresa con texto blanco, sin vidrio propio dentro de la barra y solo marcas en el celular. Nuevo: la opción «Todas» en Neutral, con el ícono de capas en vez de una marca. Cambió: cada opción es un formulario que va al servidor (en la galería eran botones que solo cambiaban el color), como pide la regla del cambio de empresa.</p>
             <x-ryr::alert variant="info" title="Para las apps">Cada app da la dirección de cada empresa y marca la activa: <span class="g-code">&lt;x-ryr::company-switch :companies="[…]" /&gt;</span>. Con una sola empresa no se pinta nada.</x-ryr::alert>
         </div>
     </x-ryr::panel>
@@ -172,6 +173,7 @@
         <div class="ryr-stack">
             <h2 id="h-tema">2. Botón de tema</h2>
             <p class="g-note">El sol o la luna de la barra. El ícono y el nombre dicen lo que hace el clic: «Cambiar a modo oscuro» o «Cambiar a modo claro». La elección queda guardada en el navegador y se aplica antes de pintar la página, así que nunca destella el otro tema. Si la app quiere, también la guarda en la cuenta de la persona. Sin elección, la página sigue al sistema operativo. Sin JavaScript el botón no aparece.</p>
+            <p class="g-note"><strong>Frente al diseño aprobado el 2026-12-04</strong> (botón de tema de la galería): igual en el sol y la luna. Cambió: va sin vidrio propio porque vive dentro de la barra, que ya es vidrio (nunca vidrio sobre vidrio), y el ícono muestra el tema al que se cambia, como el botón local de SGX Gastos.</p>
             <div class="g-row"><span class="g-note">El mismo botón, aquí:</span><x-ryr::theme-toggle id="tema-2" /></div>
         </div>
     </x-ryr::panel>
@@ -180,6 +182,7 @@
         <div class="ryr-stack">
             <h2 id="h-menu">3. Menú</h2>
             <p class="g-note">Un menú flotante con marco de vidrio y fondo denso. Se abre junto a su botón y se cierra con Esc, tocando fuera o al elegir algo; el foco vuelve al botón. Sirve para la cuenta (arriba a la derecha), para «Más» en el celular y para las acciones de una fila. Abre bien aunque la página esté desplazada: ese era el defecto que reportó SGX Gastos.</p>
+            <p class="g-note"><strong>Frente al diseño aprobado el 2026-12-04</strong> (menú de la pantalla «Componentes»): igual en el marco de vidrio con fondo denso, esquinas concéntricas de 22 y 14 px y la apertura de .94 a 1. Cambió: se coloca junto a su botón y se da vuelta hacia arriba si no cabe, se cierra al elegir, y nunca abre fuera de la pantalla.</p>
             <div class="g-row">
                 <x-ryr::button icon="more" popovertarget="acciones" id="abrir-acciones">Más acciones</x-ryr::button>
                 <x-ryr::button icon="columns" popovertarget="columnas" id="abrir-columnas">Columnas</x-ryr::button>
@@ -191,6 +194,7 @@
         <div class="ryr-stack">
             <h2 id="h-linea">4. Línea de tiempo</h2>
             <p class="g-note">Lo que le pasó a un ítem, en orden, dentro del mismo detalle. Agrupa por ronda: la más reciente abierta y las anteriores se abren al tocarlas. Cada evento dice la acción, el estado con ícono y palabra, la persona y la hora de Bogotá; si aplica, el motivo, «en reemplazo de», una nota y la regla con su versión. Los motivos largos nunca se cortan. Funciona sin JavaScript.</p>
+            <p class="g-note"><strong>Frente al diseño aprobado el 2026-12-04</strong> (pantalla «Contabilidad», séptima ronda): igual. Mismas rondas, estados, colores, hora de Bogotá y motivo sin cortar.</p>
             <h3>AP-1042: tres rondas</h3>
             <x-ryr::timeline label="Historial de AP-1042" id="linea-1042" :rounds="$items['AP-1042']['rounds']" />
             <h3>AP-1051: recién llegado</h3>
@@ -203,6 +207,7 @@
             <div class="ryr-stack">
                 <h2 id="h-bandeja">5. Panel lateral: bandeja de aprobación</h2>
                 <p class="g-note">Abre el detalle sin salir de la bandeja: el filtro, la página y el desplazamiento quedan como estaban. En escritorio sale por la derecha (600 px); en el celular es una hoja desde abajo. Esc o «Cerrar» lo cierran y el foco vuelve a la fila. La dirección queda con <span class="g-code">?item=AP-1042</span>, así un enlace del Portal o de un correo abre la bandeja con el panel abierto. «Devolver» y «Rechazar» abren encima el diálogo del motivo.</p>
+                <p class="g-note"><strong>Frente al diseño aprobado el 2026-12-04</strong> (pantalla «Contabilidad», séptima ronda): igual en 600 px a la derecha, hoja desde abajo en el celular, vidrio solo en el marco, pie fijo con los botones y modal por defecto. Cambió: el encabezado con «Cerrar» queda fijo al desplazar, y al cruzar los 700 px el panel sigue abierto en el otro modo en vez de cerrarse.</p>
                 <div class="g-row">
                     <span class="g-note">Solo galería, para comparar:</span>
                     <x-ryr::segmented label="Panel en escritorio" name="modo" selected="always" id="g-modo">
