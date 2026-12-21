@@ -22,7 +22,8 @@ class DirectivesTest extends TestCase
         $this->assertSame('stylesheet', $link->getAttribute('rel'));
         $this->assertSame('/ryr-ui/ryr.css?id='.$this->hash('ryr.css'), $link->getAttribute('href'));
         $this->assertTrue($link->hasAttribute('data-navigate-track'));
-        $this->assertStringContainsString("localStorage.getItem('ryr:transparencia')", $html);
+        $this->assertStringContainsString("s.getItem('ryr:transparencia')", $html);
+        $this->assertStringContainsString("s.getItem('ryr:tema')", $html);
         $this->assertStringNotContainsString('nonce=', $html);
     }
 

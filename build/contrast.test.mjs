@@ -86,6 +86,17 @@ for (const [combo, t] of Object.entries(tokens.themes)) {
   });
 }
 
+// ---------- company switch (2.2.0): the marks sit on a white disc in every brand and theme ----------
+// The Neutral «Todas» glyph is gray.700 on that disc (non-text, >= 3:1); dark theme uses the disc at 94 % over the
+// darkest selected pill or top bar, so the glyph is checked against both whites.
+test('company switch: the «Todas» glyph keeps 3:1 on its white disc', () => {
+  const glyph = parse(tokens.primitive['--ryr-color-gray-700']);
+  const white = [255, 255, 255, 1];
+  const darkDisc = over([255, 255, 255, 0.94], [0, 0, 0, 1]);
+  assert.ok(ratio(glyph, white) >= UI, `on white: ${ratio(glyph, white).toFixed(2)}:1`);
+  assert.ok(ratio(glyph, darkDisc) >= UI, `on the dark-theme disc: ${ratio(glyph, darkDisc).toFixed(2)}:1`);
+});
+
 // ---------- worst backgrounds measured through the glass ----------
 // SGX Gastos measured ryr/ui 2.1.1 through the real filter (docs/verificacion-marca-2.md, 2026-12-17: Chromium,
 // WebKit without the lens, «Transparencia» off). From each measured ratio and the 2.1.1 colour we solve the

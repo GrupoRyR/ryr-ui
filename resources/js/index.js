@@ -11,6 +11,9 @@ import { guardDrops, reducePhoto, upload } from './upload.js';
 import { moneyInput } from './money-input.js';
 import { bulkProgress } from './bulk-progress.js';
 import { viewer } from './viewer.js';
+import { currentTheme, setTheme, themeToggle } from './theme.js';
+import { menu } from './menu.js';
+import { sheet } from './sheet.js';
 
 const VERSION = '__RYR_VERSION__';
 
@@ -26,6 +29,9 @@ register('upload', upload);
 register('money-input', moneyInput);
 register('bulk-progress', bulkProgress);
 register('viewer', viewer);
+register('theme-toggle', themeToggle);
+register('menu', menu);
+register('sheet', sheet);
 
 const Ryr = {
   version: VERSION,
@@ -36,6 +42,7 @@ const Ryr = {
   openDialog,
   reducePhoto,
   upload: el => (el && el.ryrUpload) || null,
+  theme: { get: currentTheme, set: setTheme },
   set onError(fn) { if (typeof fn === 'function') state.onError = fn; },
   get onError() { return state.onError; }
 };

@@ -36,12 +36,12 @@ Fuente: sección 2 de [`investigacion-repos-sistemas.md`](investigacion/2026-12-
 |---|---|---|---|
 | 1 | Tokens DTCG como fuente única, compilados con Style Dictionary a `--ryr-*` por marca × tema | Aplicada | `tokens/`, `tokens/ryr.resolver.json`, `build/tokens.mjs` |
 | 2 | Tres niveles de tokens: primitivo, semántico y componente | Aplicada | `tokens/primitive/`, `tokens/semantic/`, `tokens/component/` |
-| 3 | Escalas por marca con roles fijos y prueba automática de contraste AA | En parte: la prueba de contraste corre en cada build; las escalas tienen solo los pasos que se usan (3, 9 y 11), no los 12 | `tokens/primitive/color.json`, `build/contrast.test.mjs` |
+| 3 | Escalas por marca con roles fijos y prueba automática de contraste AA | En parte: la prueba de contraste corre en cada build (2.2.0 suma el ícono de «Todas» sobre su disco); las escalas tienen solo los pasos que se usan (3, 9 y 11), no los 12; 2.2.0 no agrega pasos | `tokens/primitive/color.json`, `build/contrast.test.mjs` |
 | 4 | Tokens de movimiento y elevación, `prefers-reduced-motion` e interruptor de transparencia | Aplicada | `tokens/primitive/motion.json`, `shadow.json`, `transparency-toggle` |
 | 5 | API Blade al estilo Flux: `variant`, `size`, `icon`, `label`, carga automática | Aplicada | `resources/views/components/` (`button`, `field`, `input`…) |
 | 6 | Errores al estilo GOV.UK: resumen con foco, error junto al campo, «Error: » en el título | Aplicada | `error-summary`, `error`, `field` |
 | 7 | JS con `data-module` y `Ryr.createAll(scope)` idempotente, mejora progresiva | Aplicada | `resources/js/` |
-| 8 | Primitivas nativas: `<dialog>`, `popover`, `role=switch` | En parte: `dialog` y `switch` ya están; `popover` llega con `menu` en 2.2.0 | `dialog`, `switch` |
+| 8 | Primitivas nativas: `<dialog>`, `popover`, `role=switch` | Aplicada en 2.2.0 (por aprobar): `popover` llega con `menu`; `sheet` también es un `<dialog>` nativo | `dialog`, `switch`, `menu`, `sheet` |
 | 9 | Medición de la velocidad real en los equipos (web-vitals, p75 de INP, LCP y CLS) | Pendiente: después de la 2.3.0 | — |
 | 10 | Playwright con axe-core por marca × tema × ancho | Aplicada | `tests/browser/smoke.mjs` (375 y 1280 px) |
 | 11 | Lighthouse CI en cada PR, con presupuestos de tamaño | Pendiente: después de la 2.3.0. Los presupuestos ya se revisan en el build | `build/assets.mjs` (`ryr.css` ≤ 50 KB y `ryr.js` ≤ 30 KB, gzip) |

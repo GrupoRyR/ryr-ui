@@ -1,4 +1,5 @@
-// Native <dialog> (showModal): openers carry data-ryr-open="<id>", closers data-ryr-close.
+// Native <dialog> (showModal): openers carry data-ryr-open="<id>", closers data-ryr-close. The same opener attribute
+// opens a <x-ryr::sheet>, with data-ryr-item="<id>" for its deep link.
 // Esc closes natively; a click on the backdrop closes; focus returns to the opener.
 const openers = new WeakMap();
 
@@ -38,7 +39,10 @@ export function listenDialogs() {
     if (!t) return;
     const dlg = document.getElementById(t.getAttribute('data-ryr-open'));
     if (!dlg || dlg.tagName !== 'DIALOG') return;
+    // A link that opens a sheet keeps Ctrl / Cmd / Shift + click and the middle button: a new tab with ?item=.
+    if (t.tagName === 'A' && (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0)) return;
     e.preventDefault();
-    openDialog(dlg, t);
+    if (dlg.ryrSheet) dlg.ryrSheet.open(t.getAttribute('data-ryr-item'), t);
+    else openDialog(dlg, t);
   });
 }

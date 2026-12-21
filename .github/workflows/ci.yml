@@ -60,11 +60,11 @@ jobs:
 
       # dist/ and the kitchen sink are committed (apps install the package without Node), so a stale
       # build or a kitchen sink that no longer matches the components fails here.
-      - name: Committed dist/ and kitchen sink are up to date
+      - name: Committed dist/, kitchen sink and gallery are up to date
         run: |
           npm run build
           composer kitchen-sink
-          git diff --exit-code --stat -- dist tests/browser/kitchen-sink.html
+          git diff --exit-code --stat -- dist tests/browser/kitchen-sink.html tests/browser/gallery.html
           test -z "$(git ls-files --others --exclude-standard -- dist)"
 
       # The smoke uses an installed browser channel; ubuntu-latest ships Google Chrome.

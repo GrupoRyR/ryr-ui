@@ -82,8 +82,13 @@
   /* Muted labels on floating glass use the measured darker / lighter ink. */
   --ryr-ink-2: var(--ryr-ctrl-ink-2);
 }
-/* Controls inside a dialog lose their glass: never glass on glass. */
-.ryr-dialog .ryr-ctrl {
+/* A popover lives in the top layer, positioned against the viewport. A frame or control class must not move it
+   (`.ryr-ctrl { position: relative }` beat the browser's `[popover] { position: fixed }`: a menu on a page scrolled
+   2000 px opened at -1346 px) or show it closed (`.ryr-panel { display: grid }` beat `display: none`). 2.2.0. */
+:is(.ryr-ctrl, .ryr-panel)[popover] { position: fixed; }
+:is(.ryr-ctrl, .ryr-panel)[popover]:not(:popover-open) { display: none; }
+/* Controls inside a dialog or a sheet lose their glass: never glass on glass. */
+:is(.ryr-dialog, .ryr-sheet) .ryr-ctrl {
   -webkit-backdrop-filter: none; backdrop-filter: none;
   background: color-mix(in oklab, var(--ryr-ink), transparent 92%);
   box-shadow: none;
@@ -92,7 +97,7 @@
 /* ---------- SVG lens: Chromium only, switched on by JS (lente-ok), never on touch ---------- */
 :root.lente-ok .ryr-ctrl { backdrop-filter: url(#ryr-lens) var(--ryr-ctrl-filter); }
 :root.lente-ok :is(.ryr-panel, .ryr-dialog) { backdrop-filter: url(#ryr-lens) var(--ryr-frame-filter); }
-:root.lente-ok .ryr-dialog .ryr-ctrl { backdrop-filter: none; }
+:root.lente-ok :is(.ryr-dialog, .ryr-sheet) .ryr-ctrl { backdrop-filter: none; }
 .ryr-lens-svg { position: absolute; width: 0; height: 0; overflow: hidden; }
 
 /* ---------- touch-point glow: one opacity pulse where it is touched; the rim stays static ---------- */
@@ -108,5 +113,5 @@
 @media (pointer: coarse) {
   .ryr-ctrl, :root.lente-ok .ryr-ctrl { -webkit-backdrop-filter: var(--ryr-ctrl-filter-touch); backdrop-filter: var(--ryr-ctrl-filter-touch); }
   .ryr-panel, .ryr-dialog, :root.lente-ok :is(.ryr-panel, .ryr-dialog) { -webkit-backdrop-filter: var(--ryr-frame-filter-touch); backdrop-filter: var(--ryr-frame-filter-touch); }
-  .ryr-dialog .ryr-ctrl, :root.lente-ok .ryr-dialog .ryr-ctrl { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :is(.ryr-dialog, .ryr-sheet) .ryr-ctrl, :root.lente-ok :is(.ryr-dialog, .ryr-sheet) .ryr-ctrl { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }

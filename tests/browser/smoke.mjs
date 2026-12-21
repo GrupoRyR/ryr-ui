@@ -519,6 +519,137 @@ for (const brand of BRANDS) {
   }
 }
 
+// 2.2.0 review gallery (tests/browser/gallery.html): theme toggle, company switch, menu, timeline and sheet in every
+// brand x theme at 375 and 1280 px. axe runs with the sheet closed and open.
+const gallery = base.replace('kitchen-sink.html', 'gallery.html');
+for (const brand of BRANDS) {
+  for (const theme of THEMES) {
+    for (const [width, height] of WIDTHS) {
+      const phone = width < 700;
+      const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 });
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', e => errors.push(e.message));
+      page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+      await page.goto(`${gallery}?brand=${brand}&theme=${theme}`, { waitUntil: 'networkidle' });
+      await page.waitForFunction(() => window.Ryr && document.querySelector('[data-ryr-init~="sheet"]'));
+      await page.waitForTimeout(300);
+      const scroll = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      const axeClosed = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
+      const checks = {};
+
+      // Company switch: one POST form per company, the page's brand is the current one, marks only on phones.
+      Object.assign(checks, await page.evaluate(({ phone, brand }) => {
+        const opts = [...document.querySelectorAll('#empresa-switch .ryr-company__opt')];
+        const bar = document.querySelector('.ryr-topbar');
+        return {
+          companyForms: document.querySelectorAll('#empresa-switch form[method="POST"] input[name="_token"]').length === 3,
+          companyCurrent: opts.filter(o => o.getAttribute('aria-current') === 'true').map(o => o.dataset.brandOption).join() === brand,
+          companyMarksOnly: opts.every(o => (o.querySelector('.ryr-company__name').getBoundingClientRect().width <= 1) === phone && o.getBoundingClientRect().height >= (phone ? 40 : 24)),
+          topbarFits: bar.scrollWidth <= bar.clientWidth + 1
+        };
+      }, { phone, brand }));
+
+      // Theme toggle: visible with JS, flips <html data-theme>, says what the next click does, remembers the choice.
+      checks.themeToggle = await page.evaluate(() => {
+        const b = document.getElementById('tema'), h = document.documentElement, before = h.dataset.theme;
+        if (b.hidden || b.getAttribute('aria-label') !== (before === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro')) return false;
+        b.click();
+        const after = h.dataset.theme, label = b.getAttribute('aria-label'), stored = localStorage.getItem('ryr:tema');
+        b.click();
+        return after !== before && stored === after && label === (after === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro') && h.dataset.theme === before;
+      });
+
+      // Menu on a scrolled page (sgx-gastos-004 item 1b): fixed, inside the viewport, next to its button; Esc closes
+      // it and focus returns to the button.
+      await page.locator('#abrir-acciones-abajo').scrollIntoViewIfNeeded();
+      await page.click('#abrir-acciones-abajo');
+      checks.menuScrolled = await page.evaluate(() => {
+        const m = document.getElementById('acciones'), b = document.getElementById('abrir-acciones-abajo');
+        const r = m.getBoundingClientRect(), br = b.getBoundingClientRect();
+        return scrollY > 300 && m.matches(':popover-open') && getComputedStyle(m).position === 'fixed' &&
+          r.top >= 0 && r.bottom <= innerHeight && Math.abs(r.top - br.bottom) <= 8 && Math.abs(r.right - br.right) <= 2;
+      });
+      await page.keyboard.press('Escape');
+      checks.menuEsc = await page.evaluate(() => !document.getElementById('acciones').matches(':popover-open') && document.activeElement.id === 'abrir-acciones-abajo');
+      if (phone) {
+        await page.click('#abrir-mas');
+        checks.menuUp = await page.evaluate(() => {
+          const m = document.getElementById('mas').getBoundingClientRect(), t = document.querySelector('.ryr-tabbar').getBoundingClientRect();
+          return document.getElementById('mas').matches(':popover-open') && m.bottom <= t.top && m.top >= 0;
+        });
+        await page.click('#mas .ryr-menu__item[href="#tema-seccion"]');
+        checks.menuCloseOnChoice = await page.evaluate(() => !document.getElementById('mas').matches(':popover-open'));
+      }
+
+      // Timeline: an ordered list of rounds, the newest open, times in Bogotá with their offset.
+      checks.timeline = await page.evaluate(() => {
+        const d = [...document.querySelectorAll('#linea-1042 > li > details')];
+        const times = [...document.querySelectorAll('#linea-1042 time')];
+        return d.length === 3 && d.map(x => x.open).join() === 'false,false,true' && times.every(t => t.dateTime.endsWith('-05:00')) &&
+          document.querySelectorAll('#linea-1042 .ryr-timeline__summary').length === 3;
+      });
+
+      // Sheet: opens from a row, modal, focus on the title, ?item= in the address; a dialog opens on top and takes
+      // the first Esc; the second Esc closes the sheet, cleans the address and returns focus to the row.
+      await page.locator('#fila-AP-1051').scrollIntoViewIfNeeded();
+      const listScroll = await page.evaluate(() => scrollY);
+      await page.click('#fila-AP-1051');
+      // The slide runs on the compositor: wait for it to end instead of a fixed time.
+      await page.waitForFunction(() => { const s = document.getElementById('detalle'); return s.open && s.getAnimations().every(a => a.playState === 'finished'); }, null, { timeout: 3000 }).catch(() => {});
+      await page.waitForTimeout(50);
+      const opened = await page.evaluate(() => { const s = document.getElementById('detalle'); return { open: s.open, modal: s.matches(':modal'), focus: document.activeElement.id, item: new URL(location.href).searchParams.get('item'), rect: s.getBoundingClientRect().toJSON(), vw: document.documentElement.clientWidth, iw: innerWidth, ih: innerHeight }; });
+      checks.sheetOpen = await page.evaluate(({ phone }) => {
+        const s = document.getElementById('detalle'), r = s.getBoundingClientRect();
+        const vw = document.documentElement.clientWidth;
+        const placed = phone ? Math.abs(r.bottom - innerHeight) <= 1 && Math.abs(r.width - vw) <= 1 : Math.abs(r.right - (vw - 12)) <= 1 && Math.round(r.width) === 600;
+        return s.open && s.matches(':modal') && document.activeElement.id === 'detalle-title' && new URL(location.href).searchParams.get('item') === 'AP-1051' &&
+          document.getElementById('detalle-title').textContent.startsWith('AP-1051') && placed;
+      }, { phone });
+      if (!checks.sheetOpen) errors.push(`sheetOpen ${JSON.stringify(opened)}`);
+      const axeOpen = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
+      await page.click('#hoja-devolver');
+      await page.waitForTimeout(250);
+      checks.sheetDialogOnTop = await page.evaluate(() => document.getElementById('motivo').open && document.getElementById('detalle').open);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(250);
+      checks.sheetFirstEscClosesDialog = await page.evaluate(() => !document.getElementById('motivo').open && document.getElementById('detalle').open);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(350);
+      const closed = await page.evaluate(() => ({ open: document.getElementById('detalle').open, item: new URL(location.href).searchParams.has('item'), focus: document.activeElement.id, y: scrollY }));
+      checks.sheetClose = !closed.open && !closed.item && closed.focus === 'fila-AP-1051' && Math.abs(closed.y - listScroll) <= 2;
+      if (!checks.sheetClose) errors.push(`sheetClose ${JSON.stringify(closed)} list scroll ${listScroll}`);
+      // Non-modal on desktop (modal="auto"): the page stays usable and Esc still closes it.
+      if (!phone) {
+        await page.evaluate(() => { document.getElementById('detalle').dataset.modal = 'auto'; });
+        await page.click('#fila-AP-1042');
+        await page.waitForTimeout(350);
+        checks.sheetNonModal = await page.evaluate(() => document.getElementById('detalle').open && !document.getElementById('detalle').matches(':modal'));
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(350);
+        checks.sheetNonModalEsc = await page.evaluate(() => !document.getElementById('detalle').open && document.activeElement.id === 'fila-AP-1042');
+      }
+      // Deep link: ?item= opens the sheet at load.
+      await page.goto(`${gallery}?brand=${brand}&theme=${theme}&item=AP-1039`, { waitUntil: 'networkidle' });
+      await page.waitForTimeout(400);
+      checks.sheetDeepLink = await page.evaluate(() => document.getElementById('detalle').open && document.getElementById('detalle-title').textContent.startsWith('AP-1039'));
+
+      const serious = [...axeClosed.violations, ...axeOpen.violations].filter(v => ['serious', 'critical'].includes(v.impact));
+      const failedChecks = Object.entries(checks).filter(([, v]) => !v).map(([k]) => k);
+      const row = {
+        brand: `gal/${brand}`, theme, width,
+        axe: serious.map(v => `${v.id} (${v.impact}): ${v.nodes.length} node(s) ${v.nodes.slice(0, 3).map(n => n.target.join(' ')).join(' | ')}`),
+        incomplete: [], horizontalScroll: scroll, consoleErrors: errors, failedChecks
+      };
+      if (row.axe.length || scroll > 0 || errors.length || failedChecks.length) failed = true;
+      results.push(row);
+      mkdirSync(OUT, { recursive: true });
+      await page.screenshot({ path: join(OUT, `gallery-${brand}-${theme}-${width}.png`) });
+      await context.close();
+    }
+  }
+}
+
 // Forced colours: the selected nav option (top bar at 1280 px, tab bar at 375 px) paints its own Highlight pill with
 // HighlightText and opts out of the Canvas text backplate, with and without JS. In 2.1.1 the backplate hid the label.
 const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };

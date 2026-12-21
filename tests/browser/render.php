@@ -1,6 +1,7 @@
 <?php
 
-// Renders tests/browser/kitchen-sink.blade.php with the package components into kitchen-sink.html.
+// Renders tests/browser/kitchen-sink.blade.php with the package components into kitchen-sink.html, and the 2.2.0
+// review gallery tests/browser/gallery.blade.php into gallery.html.
 // Run after a change to a component: php tests/browser/render.php (composer run kitchen-sink).
 
 require __DIR__.'/../../vendor/autoload.php';
@@ -56,3 +57,8 @@ $case = new class('kitchenSink') extends Ryr\Ui\Tests\TestCase
 
 file_put_contents(__DIR__.'/kitchen-sink.html', $case->build());
 echo "tests/browser/kitchen-sink.html written\n";
+
+// The 2.2.0 review gallery: its sample data lives in the template.
+$gallery = Blade::render((string) file_get_contents(__DIR__.'/gallery.blade.php'), [], deleteCachedView: true);
+file_put_contents(__DIR__.'/gallery.html', preg_replace("/[ \t]+\n/", "\n", $gallery) ?? $gallery);
+echo "tests/browser/gallery.html written\n";

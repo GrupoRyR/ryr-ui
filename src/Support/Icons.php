@@ -9,6 +9,7 @@ use InvalidArgumentException;
  * chevron-left and chevron-right are new in 2.0.0-beta.1 (pagination), in the same stroke style.
  * send, bounce, mail-off, minus-circle, rotate and user come from the gallery's bulk-send progress (2.1.0).
  * zoom-in, zoom-out, fit, fit-width, expand, collapse and download come from the gallery's support viewer (2.1.0).
+ * layers marks the Neutral «Todas» option of the company switch and logout the account menu's «Cerrar sesión» (2.2.0).
  */
 final class Icons
 {
@@ -50,6 +51,8 @@ final class Icons
         'expand' => '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
         'collapse' => '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>',
         'download' => '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/>',
+        'layers' => '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 4l8.5 4.5L12 13 3.5 8.5z"/><path d="M5.5 12.6l-2 1.1L12 18.2l8.5-4.5-2-1.1"/></g>',
+        'logout' => '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4.5H5.5v15H10"/><path d="M14.5 8l4 4-4 4M18.5 12H9.5"/></g>',
     ];
 
     public static function has(string $name): bool
