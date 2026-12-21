@@ -234,3 +234,5 @@ Sign-in with the background carousel and the footer strip (2.3.0), the theme-col
 ## A component an app needs and the package does not have
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Migrating Gestor de Cartera from its `x-ui.*` components: [docs/migracion-x-ui.md](docs/migracion-x-ui.md).
+
+Where the standard comes from, and which recommendations of the 2026-12-04 front-end research are already in the code: [docs/fundamentos.md](docs/fundamentos.md). The full research and the approved gallery are in [docs/investigacion/2026-12-04-front-end/](docs/investigacion/2026-12-04-front-end/).
